@@ -355,7 +355,7 @@ class Apply:
             "colors": lambda v: text(v, "Colours", 40),
             "vpu": lambda v: vpu_path(v, "VPUniverse link", "colorization"),
             "video": lambda v: youtube(v, "Video"),
-            "highlight": lambda v: text(v, "Important description", 400),
+            "highlight": lambda v: text(v, "Important description", 170),
             "description": lambda v: text(v, "Description", 5000, lines=True),
         }
         simple = {k: check(f[k]) for k, check in checks.items() if k in f}

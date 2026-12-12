@@ -715,7 +715,7 @@
 
     // Description.
     html += "<fieldset><legend>Description</legend>" +
-      area("Important description <small>(optional: one or two sentences, shown next to the title)</small>", "highlight", f.highlight, 2, 400) +
+      area("Important description <small>(optional: at most 170 characters, about two lines, shown next to the title)</small>", "highlight", f.highlight, 2, 170) +
       area("Description <small>(optional; a blank line starts a new paragraph)</small>", "description", f.description, 6, 5000) +
       "</fieldset>";
 

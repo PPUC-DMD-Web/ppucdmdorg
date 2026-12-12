@@ -54,8 +54,8 @@
 #                       portal uploads it there), or a file on ppucdmd.org
 #   backglass           optional: another backglass picture than the one named after the game (see
 #                       data/backglass.yml)
-#   highlight           optional: the important description, one sentence or two that matter most,
-#                       shown under the maker and year, set off in the main author's colour
+#   highlight           optional: the important description, one sentence or two that matter most (at most
+#                       170 characters), shown under the maker and year, set off in the main author's colour
 #   description         optional: a few words about the colorization, under the thumbnails (the
 #                       first lines, then "Read more"); a blank line starts a new paragraph
 #                       (write it as `description: |`)
