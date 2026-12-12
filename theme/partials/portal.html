@@ -10,8 +10,8 @@
   <header class="page-head">
     <p class="kicker">{{ page.meta.kicker or 'Serum' }}</p>
     <h1>Author portal</h1>
-    <p class="page-lead">Your profile and your colorizations on ppucdmd.org. Change them here, add a new
-      version or a new colorization, and publish.</p>
+    <p class="page-lead">Your profile and your colorizations on ppucdmd.org. Change them here, upload a new
+      version or add a colorization.</p>
   </header>
   {{ serum.subnav('edit') }}
 
@@ -24,12 +24,12 @@
     <div class="portal-card portal-card--center">
       <h2>Sign in with GitHub</h2>
       <p class="portal-signin-error" data-signin-error role="alert" hidden></p>
-      <p>Your GitHub account tells us who you are. Sign in to change your profile and your colorizations.</p>
+      <p>Sign in to edit your profile and your colorizations.</p>
       <a class="btn btn--primary" href="#" data-signin>{{ gh_icon }} Sign in with GitHub</a>
       <ul class="portal-points">
-        <li>We only learn your GitHub name. You give no access to your account or your repositories.</li>
-        <li>The first time, the PPUC/DMD team checks that the profile is yours. After that, your changes go live within minutes.</li>
-        <li>No GitHub account? <a href="https://github.com/signup" rel="noopener">Make one for free</a>, or send your changes to us on <a href="{{ config.extra.discord }}">Discord</a>.</li>
+        <li>We only see your GitHub username. We get no access to your account or your repositories.</li>
+        <li>The first time, we check that the profile is yours. After that, your changes go live within minutes.</li>
+        <li>No GitHub account? <a href="https://github.com/signup" rel="noopener">Create one for free</a>, or send us your changes on <a href="{{ config.extra.discord }}">Discord</a>.</li>
       </ul>
     </div>
   </section>
