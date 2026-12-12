@@ -1244,6 +1244,26 @@ a:hover { color: var(--cyan-soft); }
   transition: color 0.2s, border-color 0.2s;
 }
 .serum-author-btn:hover, .serum-author-btn.is-active { color: var(--cyan); border-color: var(--cyan); border-style: solid; }
+/* Phones and small tablets (where the button would wrap under the tabs): the tabs fill one row, and the way in for authors moves up, small, to the right of the
+   kicker ("Serum") of the page head, so it no longer hangs on a row of its own under the tabs. */
+@media (max-width: 720px) {
+  .serum-page { position: relative; }
+  .serum-page .page-head .kicker { margin-bottom: 16px; }
+  .serum-subnav { flex-wrap: nowrap; width: 100%; gap: 2px; padding: 4px; }
+  .serum-subnav a { flex: 1 1 auto; justify-content: center; gap: 6px; padding: 10px 8px; font-size: 0.62rem; letter-spacing: 0.05em; }
+  .serum-subnav .count { padding: 2px 5px; font-size: 0.58rem; }
+  .serum-author-btn {
+    position: absolute;
+    top: 32px; /* centred on the kicker line, which starts at the page's 40px top padding */
+    right: 16px;
+    gap: 6px;
+    padding: 5px 10px;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+  }
+}
+@media (max-width: 400px) { .serum-subnav .count { display: none; } }
+@media (max-width: 340px) { .serum-subnav a { padding: 10px 5px; letter-spacing: 0.02em; } }
 
 /* Small buttons and disabled ("coming soon") buttons */
 .btn--sm { padding: 9px 16px; font-size: 0.68rem; }

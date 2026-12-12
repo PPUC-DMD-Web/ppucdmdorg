@@ -162,7 +162,7 @@ extra:
 
   # The operator of this website, for the Imprint (Impressum), Privacy and Terms pages. Required for a
   # commercial website in the EU (article 3:15d BW, as the operator is in the Netherlands). Every TODO must
-  # be filled in before publishing: the Imprint page shows a warning while one is left.
+  # be filled in before publishing: the legal pages show a warning while one is left.
   legal:
     name: "Jan Vos"
     company: "Jan's Pinball Mods"
@@ -179,4 +179,4 @@ extra:
     # The country whose law applies to the Terms of use, and the data protection authority there.
     country: "the Netherlands"
     authority: 'Autoriteit Persoonsgegevens, <a href="https://autoriteitpersoonsgegevens.nl">autoriteitpersoonsgegevens.nl</a>'
-    updated: "4 December 2026"
+    updated: "12 December 2026"
