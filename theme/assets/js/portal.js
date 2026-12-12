@@ -995,7 +995,7 @@
         S.pending = p;
         var pull = p.pull;
         if (!pull) return poll(n + 1);
-        status({ status: pull.status, url: pull.url, message: pull.message, when: pull.updated });
+        status(pullStatus(pull));
         if ((pull.status === "checking" || pull.status === "publishing") && n < 120) poll(n + 1);
       }, function () { if (n < 120) poll(n + 1); });
     }, n < 6 ? 5000 : 10000);
@@ -1005,6 +1005,15 @@
     // The workflow's comment, as plain text: no Markdown marks.
     return String(md || "").replace(/\*\*/g, "").replace(/^> ?/gm, "").replace(/<!--[\s\S]*?-->/g, "").trim();
   }
+
+  function pullStatus(pull) {
+    return { status: pull.status, url: pull.url, message: pull.message, when: pull.updated, id: pull.number + ":" + pull.status };
+  }
+
+  // A notice about a submission that the author closed stays closed: the browser remembers it (local
+  // storage, see the Privacy page), and only the last one, as "<pull request number>:<status>".
+  var CLOSED_KEY = "ppucdmd-portal-closed";
+  function closedNotice() { try { return localStorage.getItem(CLOSED_KEY) || ""; } catch (e) { return ""; } }
 
   function status(st) {
     var box = $("[data-status]");
@@ -1024,13 +1033,18 @@
     box.className = "portal-status portal-status--" + kind;
     // Waiting and checking stay; anything else the author can close.
     var closable = st.status !== "checking" && st.status !== "publishing" && st.status !== "review";
+    if (closable && st.id && st.id === closedNotice()) { box.hidden = true; return; }
+    box.setAttribute("data-notice", st.id || "");
     box.innerHTML = "<p>" + html + (st.status === "error" ? "" : link) + "</p>" +
       (closable ? '<button type="button" class="portal-status-close" aria-label="Close">\u00d7</button>' : "");
     box.hidden = false;
   }
 
   $("[data-status]").addEventListener("click", function (e) {
-    if (e.target.closest(".portal-status-close")) this.hidden = true;
+    if (!e.target.closest(".portal-status-close")) return;
+    this.hidden = true;
+    var id = this.getAttribute("data-notice");
+    if (id) try { localStorage.setItem(CLOSED_KEY, id); } catch (err) { /* private mode: closed for now only */ }
   });
 
   // ---- Starting ----
@@ -1046,10 +1060,10 @@
       // A published change is news for an hour; a refusal says why, so it stays a day.
       var age = Date.now() - Date.parse(pull.updated);
       if (pull.state === "open") {
-        status({ status: pull.status, url: pull.url, message: pull.message, when: pull.updated });
+        status(pullStatus(pull));
         if (pull.status === "checking" || pull.status === "publishing") poll(0);
       } else if ((pull.status === "published" && age < 3600000) || (pull.status === "refused" && age < 86400000)) {
-        status({ status: pull.status, url: pull.url, message: pull.message, when: pull.updated });
+        status(pullStatus(pull));
       }
     }
   }
