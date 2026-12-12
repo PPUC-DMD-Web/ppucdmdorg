@@ -1161,6 +1161,7 @@ a:hover { color: var(--cyan-soft); }
 .footer-blurb .footer-support { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-strong); }
 .footer-blurb .footer-support:hover { color: var(--cyan); }
 .footer-support svg { vertical-align: -2px; margin-left: 2px; }
+.footer-support-line { display: block; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .footer-links a { font: 600 0.72rem/1 var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
 .footer-links a:hover { color: var(--cyan); }
