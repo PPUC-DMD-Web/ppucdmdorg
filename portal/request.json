@@ -1,0 +1,37 @@
+{
+  "kind": "edit",
+  "author": "pastor",
+  "profile": {},
+  "colorizations": [
+    {
+      "slug": null,
+      "fields": {
+        "game": "",
+        "maker": "",
+        "year": "",
+        "rom": "",
+        "version": "",
+        "colors": "",
+        "license": "",
+        "vpu": "",
+        "video": "",
+        "displays": [
+          "128x32",
+          "256x64"
+        ],
+        "authors": [
+          "pastor"
+        ],
+        "donate_to": [],
+        "released_by": "",
+        "highlight": "",
+        "description": "",
+        "release_notes": []
+      }
+    }
+  ],
+  "version": 1,
+  "login": "PastorL69",
+  "github_id": 142336369,
+  "submitted": "2026-12-12T20:26:22.973Z"
+}
