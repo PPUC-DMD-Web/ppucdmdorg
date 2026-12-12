@@ -543,6 +543,9 @@
     else if (!fresh && lines.length) hint.textContent = "These changes have been sent.";
     else if (S.mode === "edit") hint.textContent = "Goes live within a few minutes, after an automatic check.";
     else hint.textContent = "The PPUC/DMD team checks your first submission. After that, your changes go live within minutes.";
+    var open = S.open && current();
+    undoBtn.hidden = !(open && !open.isNew && !open.remove && colChange(open));
+    if (open && open.orig) undoBtn.textContent = "Undo my changes to " + (open.orig.game || "this colorization");
     $("[data-cols-count]").textContent = "(" + S.cols.filter(function (c) { return !c.isNew || !c.remove; }).length + ")";
   }
 
@@ -625,6 +628,7 @@
 
   // ---- The colorizations ----
   var panel = $('[data-panel="cols"]');
+  var undoBtn = $("[data-undo-col]");
 
   function colStatus(col) {
     if (col.remove) return '<span class="portal-tag portal-tag--warn">Will be removed</span>';
@@ -763,7 +767,6 @@
     html += "</fieldset>";
 
     html += '<div class="portal-col-foot">' +
-      (colChange(col) && !col.isNew ? '<button type="button" class="portal-link" data-act="undo">Undo my changes to this colorization</button>' : "") +
       (col.isNew ? '<button type="button" class="portal-link portal-link--danger" data-act="drop">Remove this new colorization</button>' :
         '<button type="button" class="portal-link portal-link--danger" data-act="remove">Remove this colorization from the site</button>') +
       "</div></form></div>";
@@ -870,15 +873,7 @@
       else if (act === "shot-left" && i > 0) s.splice(i - 1, 0, s.splice(i, 1)[0]);
       else if (act === "shot-right" && i < s.length - 1) s.splice(i + 1, 0, s.splice(i, 1)[0]);
     } else if (act === "unfile") col.file = null;
-    else if (act === "undo") {
-      if (!confirm("Undo all your changes to this colorization?")) return;
-      col.cur = copy(col.orig);
-      col.oldNotes = null;
-      col.file = null; col.glassUpload = null;
-      var byName = {};
-      col.shots.forEach(function (x) { if (!x.upload) byName[x.name] = x; });
-      col.shots = col.shotsOrig.map(function (n) { return byName[n] || { name: n, src: "" }; });
-    } else if (act === "remove") {
+    else if (act === "remove") {
       if (!confirm("Remove " + (col.cur.game || "this colorization") + " from the site? The PPUC/DMD team checks this first.")) return;
       col.remove = true;
     } else if (act === "unremove") col.remove = false;
@@ -887,6 +882,20 @@
       S.cols.splice(S.cols.indexOf(col), 1);
       S.open = null;
     } else return;
+    renderCols();
+    refresh();
+  });
+
+  // Undo, under the changes: for the colorization that is open.
+  undoBtn.addEventListener("click", function () {
+    var col = current();
+    if (!col || !col.orig || !confirm("Undo all your changes to " + (col.orig.game || "this colorization") + "?")) return;
+    col.cur = copy(col.orig);
+    col.oldNotes = null;
+    col.file = null; col.glassUpload = null;
+    var byName = {};
+    col.shots.forEach(function (x) { if (!x.upload) byName[x.name] = x; });
+    col.shots = col.shotsOrig.map(function (n) { return byName[n] || { name: n, src: "" }; });
     renderCols();
     refresh();
   });
