@@ -1341,7 +1341,10 @@ a:hover { color: var(--cyan-soft); }
 .cz-notes-head h2 { margin: 8px 0 0; font: 700 1.15rem/1.25 var(--font-display); color: var(--heading); }
 .cz-notes-close { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
 .cz-notes-close:hover { color: var(--heading); border-color: var(--line-strong); }
-.cz-notes-list { margin: 0; padding: 0 22px; overflow-y: auto; list-style: none; }
+.cz-notes-list { margin: 0; padding: 0 22px; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+/* While the release notes are open, the page behind them stays still (keeping its scroll bar's room,
+   so nothing shifts); scrolling only moves the notes. */
+html:has(.cz-notes[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .cz-notes-list > li { padding: 16px 0; }
 .cz-notes-list > li + li { border-top: 1px solid var(--line); }
 /* The screenshots come right after the top part, so they show on arrival. */
