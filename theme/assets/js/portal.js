@@ -360,6 +360,14 @@
       "The version can't go down: " + col.cur.version + " is lower than " + topText + ", the latest version of " + (col.cur.game || "this colorization") + "." : "";
   }
 
+  // What keeps a colorization from being sent: no game name (also refused by tools/portal_apply.py,
+  // but only after sending), or a version that goes down.
+  function colProblem(col) {
+    if (col.remove) return "";
+    if (!text(col.cur.game)) return col.isNew ? "Fill in the game of your new colorization." : "Every colorization needs a game name.";
+    return versionProblem(col);
+  }
+
   // ---- Release notes ----
   // Only the notes of the version under Release can be written; older ones are kept as they are.
   // Raising the version starts new notes for it (col.noteDraft), so there is one set per version.
@@ -533,7 +541,7 @@
     $("[data-note-field]").hidden = S.mode === "edit";
     var btn = $("[data-publish]");
     var fresh = signature() !== S.sent;
-    var bad = S.cols.map(versionProblem).filter(Boolean)[0];
+    var bad = S.cols.map(colProblem).filter(Boolean)[0];
     var ready = hasChanges() && fresh && !S.uploads && !S.sending && !bad && (S.mode !== "new" || !!p.cur.name);
     btn.disabled = !ready;
     btn.textContent = S.sending ? "Sending…" : S.mode === "edit" ? "Publish changes" : "Send for review";

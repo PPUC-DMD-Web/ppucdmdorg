@@ -1531,6 +1531,10 @@ a:hover { color: var(--cyan-soft); }
 .author-strip a:hover { color: var(--cyan); }
 .author-strip a:hover .dmd-avatar { transform: translateY(-2px); }
 .author-strip .dmd-avatar { transition: transform 0.2s; }
+/* Phones: columns that share the whole width, so the authors don't leave a gap on the right. */
+@media (max-width: 600px) {
+  .serum-page .author-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); justify-items: center; gap: 22px 8px; }
+}
 
 .author-grid { display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .author-card {
