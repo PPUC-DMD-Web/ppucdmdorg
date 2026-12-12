@@ -544,7 +544,8 @@
     else if (S.mode === "edit") hint.textContent = "Goes live within a few minutes, after an automatic check.";
     else hint.textContent = "The PPUC/DMD team checks your first submission. After that, your changes go live within minutes.";
     var open = S.open && current();
-    undoBtn.hidden = !(open && !open.isNew && !open.remove && colChange(open));
+    // Once the changes are sent, they can no longer be undone here.
+    undoBtn.hidden = !(open && !open.isNew && !open.remove && colChange(open) && fresh && !S.sending);
     if (open && open.orig) undoBtn.textContent = "Undo my changes to " + (open.orig.game || "this colorization");
     $("[data-cols-count]").textContent = "(" + S.cols.filter(function (c) { return !c.isNew || !c.remove; }).length + ")";
   }
