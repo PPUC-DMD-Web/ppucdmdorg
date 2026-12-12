@@ -48,7 +48,7 @@ RESERVED_IDS = {"edit", "index"}
 # Field names in words, for the summary of a change.
 LABELS = {"aka": "also known as", "maker": "manufacturer", "vpu": "VPUniverse link", "rom": "ROM",
           "displays": "displays", "highlight": "important description", "release_notes": "release notes",
-          "donate_to": "coffee", "released_by": "released by", "colors": "colours", "file": "download"}
+          "donate_to": "coffee", "released_by": "released by", "colors": "tag", "file": "download"}
 MAX_SHOTS = 9
 
 
@@ -352,7 +352,7 @@ class Apply:
             "maker": lambda v: text(v, "Manufacturer", 40),
             "rom": lambda v: text(v, "ROM", 32),
             "version": lambda v: text(v, "Version", 30),
-            "colors": lambda v: text(v, "Colours", 40),
+            "colors": lambda v: text(v, "Tag", 40),
             "vpu": lambda v: vpu_path(v, "VPUniverse link", "colorization"),
             "video": lambda v: youtube(v, "Video"),
             "highlight": lambda v: text(v, "Important description", 170),

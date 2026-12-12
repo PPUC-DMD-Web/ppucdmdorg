@@ -245,7 +245,7 @@
     "authors", "donate_to", "released_by", "highlight", "description", "release_notes"];
   var PROFILE_KEYS = ["name", "aka", "bio", "vpu", "website", "donate", "license", "color", "background", "avatar"];
   var LABELS = {
-    game: "game", maker: "manufacturer", year: "year", rom: "ROM", version: "version", colors: "colours",
+    game: "game", maker: "manufacturer", year: "year", rom: "ROM", version: "version", colors: "tag",
     license: "license", vpu: "VPUniverse link", video: "video", displays: "displays", authors: "authors",
     donate_to: "coffee", released_by: "released by", highlight: "important description",
     description: "description", release_notes: "release notes", name: "name", aka: "also known as",
@@ -711,7 +711,7 @@
       '<span class="field-hint">Your .cROMc file, up to 100 MB. Raise the version when you upload a new file.</span></label></div>';
     html += "<fieldset><legend>Release</legend><div class=\"portal-grid\">" +
       input("Version", "version", f.version, ' maxlength="30" placeholder="1.0"', "Or a text, like <em>Not yet released</em>.") +
-      input("Colours", "colors", f.colors, ' maxlength="40" placeholder="SD 65K colors"') +
+      input("Tag", "colors", f.colors, ' maxlength="40" placeholder="SD 65K colors"') +
       '</div><p class="portal-warn" data-version-warn' + (versionProblem(col) ? "" : " hidden") + ">" + esc(versionProblem(col)) + "</p>" +
       displays + lic + file + "</fieldset>";
 
