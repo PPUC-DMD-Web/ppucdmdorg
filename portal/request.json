@@ -1,0 +1,69 @@
+{
+  "kind": "new",
+  "author": "",
+  "profile": {
+    "name": "CLU",
+    "aka": [
+      "@Lupin1968"
+    ],
+    "bio": "UK based fan of all this animated or furry.",
+    "vpu": "",
+    "website": "",
+    "donate": "",
+    "license": "",
+    "color": "#3ee8ff",
+    "background": {
+      "preset": "neon"
+    },
+    "avatar": {
+      "upload": "u76bf845fc3a9.webp"
+    }
+  },
+  "colorizations": [
+    {
+      "slug": null,
+      "fields": {
+        "game": "The Addams Family Gold",
+        "maker": "Bally",
+        "year": 1994,
+        "rom": "tafg_lx3",
+        "version": "",
+        "colors": "",
+        "license": "",
+        "vpu": "33667-the-addams-family-gold-neo-noir-edition",
+        "video": "",
+        "displays": [
+          "128x32"
+        ],
+        "authors": [
+          "new"
+        ],
+        "donate_to": [],
+        "released_by": "",
+        "highlight": "The Addams Family Gold Neo-Noir Edition",
+        "description": "Addams Family looks good with white DMD (Installed on my real machine previously) B&W theme in keeping with original TV series and movie.\nIdea inspired by \"Sin City\" movie (B&W with highlights). Aiming to highlight scores, shot directions and features of game.",
+        "release_notes": []
+      },
+      "file_upload": {
+        "release_id": 480472021,
+        "tag": "serum/the-addams-family-gold/vnew-202612131401",
+        "asset": "tafg_lx3.cRZ",
+        "size": 616303,
+        "url": "https://github.com/PastorL69/ppucdmdorg/releases/download/serum/the-addams-family-gold/vnew-202612131401/tafg_lx3.cRZ"
+      },
+      "backglass_upload": "u6bee955fabf4.webp",
+      "shots": {
+        "keep": [],
+        "add": [
+          "u76fe890ad339.webp",
+          "u85f14b7ed32c.webp",
+          "u68d13f47d333.webp"
+        ]
+      }
+    }
+  ],
+  "version": 1,
+  "login": "Lupin1968",
+  "github_id": 172270809,
+  "submitted": "2026-12-13T14:15:03.397Z"
+}
