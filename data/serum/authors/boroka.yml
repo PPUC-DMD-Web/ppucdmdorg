@@ -3,6 +3,7 @@
 # portal (/serum/authors/edit/); editing it by hand is fine too.
 name: Boroka
 vpu: 56302-boroka
+donate: https://www.paypal.com/paypalme/Boroka1
 avatar: { image: assets/img/authors/boroka.webp }
 color: "#a66bff"
 background: neon
