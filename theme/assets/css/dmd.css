@@ -914,9 +914,236 @@ a:hover { color: var(--cyan-soft); }
 
 .callout--hint { margin-top: 40px; }
 
+/* ---------- Docs ---------- */
+
+/* "Docs / Section" above a docs page or a section page. */
+.crumb-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font: 700 0.72rem/1.4 var(--font-display);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.crumb-trail a { text-decoration: none; }
+.crumb-trail span { color: var(--muted); }
+.prose > .crumb-trail + h1 { margin-top: 10px; }
+
+/* The landing page, /docs/ (theme/docs.html): a large card per section. */
+.doc-sections { display: grid; gap: 24px; }
+@media (min-width: 900px) { .doc-sections { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+.doc-section {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.doc-section:hover { border-color: var(--line-strong); box-shadow: 0 24px 60px -24px rgba(62, 232, 255, 0.45); }
+.doc-section-media { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #020607; border-bottom: 1px solid var(--line); }
+.doc-section-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+.doc-section:hover .doc-section-media img { transform: scale(1.03); }
+/* `image_fit: contain` in extra.docs: a wide photo shown whole, such as a display, on the dark background. */
+.doc-section-media--contain img { object-fit: contain; padding: 0 5%; }
+.doc-section-body { display: flex; flex-direction: column; flex: 1; gap: 10px; padding: 24px 24px 26px; }
+.doc-section-body .doc-card-sub { margin: 0; }
+.doc-section h2 { margin: 0; font: 800 1.5rem/1.2 var(--font-display); }
+.doc-section h2 a { color: var(--heading); text-decoration: none; }
+.doc-section h2 a:hover { color: var(--cyan); }
+.doc-section-text { margin: 0; color: var(--muted); }
+.doc-section-cta { align-self: flex-start; margin-top: auto; }
+
+/* A section page, /docs/<section>/ (theme/docs-section.html): a card per page. */
+.doc-group { margin-top: 8px; }
+.doc-group-head { margin-bottom: 20px; }
+.doc-group-head h2 {
+  margin: 0;
+  font: 700 0.78rem/1.3 var(--font-display);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.doc-grid { display: grid; gap: 20px; }
+@media (min-width: 680px) { .doc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .doc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.doc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.doc-card:hover {
+  color: inherit;
+  transform: translateY(-3px);
+  border-color: var(--line-strong);
+  box-shadow: 0 24px 60px -24px rgba(62, 232, 255, 0.45);
+}
+/* The picture fills a 16:7 box whatever its own shape; without position: absolute a taller picture would stretch the box. */
+.doc-card-media { position: relative; display: block; aspect-ratio: 16 / 7; overflow: hidden; background: #020607; border-bottom: 1px solid var(--line); }
+.doc-card-media img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.doc-card-body { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 22px 22px 20px; }
+.doc-card-sub { font: 700 0.68rem/1.3 var(--font-display); letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); }
+.doc-card-title { font: 800 1.3rem/1.2 var(--font-display); color: var(--heading); }
+.doc-card-text { color: var(--muted); font-size: 0.95rem; }
+.doc-card-cta {
+  margin-top: auto;
+  padding-top: 10px;
+  font: 700 0.72rem/1 var(--font-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+/* A docs page (theme/doc.html): the tree of the docs below "On this page", previous / next below the text. */
+.doc-nav { margin-top: 28px; }
+.toc > .doc-nav:first-child { margin-top: 0; }
+/* With the tree the sidebar can be taller than the window: it scrolls on its own then. */
+@media (min-width: 1000px) {
+  .toc:has(.doc-nav) { max-height: calc(100vh - 120px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+.toc .doc-nav .toc-title { color: var(--muted); }
+.toc .doc-tree > li + li { margin-top: 10px; }
+.toc .doc-tree-section > a { font-weight: 700; color: var(--text); }
+.toc .doc-tree-section.is-open > a { color: var(--heading); }
+.toc .doc-tree-section ul { margin: 8px 0 4px; padding-left: 12px; border-left: 1px solid var(--line); }
+.toc .doc-tree-section li + li { margin-top: 6px; }
+.toc a.is-active { color: var(--yellow); }
+
+.doc-pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
+.doc-pager-link--next { margin-left: auto; }
+.doc-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+  padding: 14px 20px;
+  text-decoration: none;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.doc-pager-link:hover { border-color: var(--cyan); box-shadow: 0 0 18px rgba(62, 232, 255, 0.18); }
+.doc-pager-link--next { text-align: right; }
+.doc-pager-dir { font: 700 0.68rem/1 var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); }
+.doc-pager-title { font: 800 1.05rem/1.25 var(--font-display); color: var(--heading); }
+
+/* Figures in the docs. */
+/* A photo of a display, in a black box (<div class="display-box"><img></div>). */
+.prose .display-box { margin: 1.4em 0; padding: 5% 7%; background: #020607; border: 1px solid var(--line); border-radius: 12px; }
+.prose .display-box img { display: block; width: 100%; height: auto; margin: 0; border: 0; border-radius: 0; }
+.prose figure { margin: 1.6em 0; }
+.prose figure img { display: block; width: 100%; margin: 0 0 0.7em; border-radius: 12px; }
+
+/* Keys and buttons, such as <kbd>MENU →</kbd>. */
+.prose kbd {
+  padding: 0.05em 0.45em;
+  font: 700 0.8em/1 var(--font-display);
+  letter-spacing: 0.04em;
+  color: var(--heading);
+  background: var(--panel-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+/* Simulated displays (assets/js/dmd-menu.js): the settings menu with its buttons, and fixed screens such as
+   messages, drawn with the firmware's own font. */
+.dmd-sim { margin: 1.8em 0; }
+.dmd-sim-screen {
+  padding: 14px;
+  background: #050708;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8);
+}
+.dmd-sim-screen canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.dmd-sim-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.dmd-sim-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.dmd-sim-btn {
+  min-width: 92px;
+  padding: 10px 14px;
+  font: 700 0.75rem/1 var(--font-display);
+  letter-spacing: 0.08em;
+  color: var(--heading);
+  background: var(--panel-2);
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 3px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.dmd-sim-btn:hover { border-color: var(--cyan); }
+.dmd-sim-btn:active { transform: translateY(1px); border-bottom-width: 2px; }
+.dmd-sim-sizes { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; }
+.dmd-sim-sizes button {
+  padding: 6px 10px;
+  font: 700 0.7rem/1 var(--font-display);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.dmd-sim-sizes button[aria-pressed="true"] { color: #000; background: var(--cyan); }
+.dmd-sim figcaption { margin-top: 6px; font-size: 0.88rem; color: var(--muted); }
+
+/* The ZeDMD firmware picker (assets/js/zedmd-flasher.js). */
+.zf {
+  margin: 1.4em 0;
+  padding: 22px 24px;
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+}
+.zf-displays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+@media (min-width: 640px) { .zf-displays { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.zf-displays legend { margin-bottom: 10px; padding: 0; font: 700 0.72rem/1 var(--font-display); letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); }
+.zf-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.zf-option:hover { border-color: var(--line-strong); }
+.zf-option input { position: absolute; opacity: 0; pointer-events: none; }
+.zf-option:has(input:checked) { border-color: var(--yellow); box-shadow: 0 0 0 1px var(--yellow) inset; }
+.zf-option:has(input:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.zf-option-title { font: 800 1.05rem/1.1 var(--font-display); color: var(--heading); }
+.zf-option-sub { font-size: 0.8rem; color: var(--muted); }
+.zf-keep { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; font-size: 0.92rem; color: var(--text); cursor: pointer; }
+.zf-keep input { margin-top: 0.3em; accent-color: var(--yellow); }
+.zf-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.zf-actions .btn[disabled], .zf-actions .btn.is-disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+.zf-progress { height: 8px; margin-top: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.08); border-radius: 999px; }
+.zf-progress span { display: block; width: 0; height: 100%; background: var(--yellow); box-shadow: 0 0 12px var(--yellow-glow); transition: width 0.2s; }
+.zf-status { min-height: 1.4em; margin: 12px 0 0; font-size: 0.92rem; color: var(--muted); }
+.zf-status:empty { display: none; }
+.zf-status--ok { color: #7dffa0; }
+.zf-status--warn { color: var(--yellow); }
+
 /* "Get your files": the firmware look-up above the revision cards (assets/js/firmware-find.js). */
 .fw-find {
-  margin-bottom: 40px;
+  margin-top: 40px;
   padding: 26px 28px;
   background: linear-gradient(180deg, var(--panel-2), var(--panel));
   border: 1px solid var(--line-strong);

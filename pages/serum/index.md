@@ -25,8 +25,8 @@ software such as DMDExt, which sends the coloured frames to PPUC/DMD over USB.
 
 Step-by-step guides in the docs:
 
-- [Install a colorization on a real pinball machine](../firmware/rev3.md)
-- [Set up PPUC/DMD for virtual pinball](../firmware/rev3.md)
+- [Install a colorization on a real pinball machine](../docs/firmware/rev3.md)
+- [Set up a ZeDMD for virtual pinball](../docs/virtual-pinball/zedmd.md)
 
 ## Make your own
 

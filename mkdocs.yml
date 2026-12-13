@@ -44,9 +44,54 @@ extra:
   ppuc: https://ppuc.org
 
   # The address of the firmware worker (portal/firmware-worker.js), which finds a device's downloads (portal/README.md, "Firmware
-  # downloads"), from the repo variable FIRMWARE_API. With it, /firmware/ shows "Get your files": a visitor
+  # downloads"), from the repo variable FIRMWARE_API. With it, /docs/firmware/ shows "Get your files": a visitor
   # types their device ID and gets its MEGA links. The links are never in this repo.
   firmware_api: !ENV [FIRMWARE_API, ""]
+
+  # The docs, in sections. /docs/ (pages/docs/index.md, theme/docs.html) shows a large card per section;
+  # a section's own page (pages/docs/<section>/index.md, theme/docs-section.html, `section: <id>` in its front
+  # matter) shows a card per page, and with `lookup: true` the firmware look-up below them. Every docs page
+  # (theme/doc.html) has the tree of all sections in its sidebar, with its own section open, and links to the
+  # previous and next page of its section. `path` is relative to the site root. `sub` is the small line above
+  # the text, `image` (optional) a picture of the site shown on the card. `image_fit: contain` on a section shows
+  # its picture whole instead of filling the card, for a wide photo such as a display. A section with one page can
+  # point `path` straight at that page, as ZeDMD does.
+  docs:
+    - id: firmware
+      title: Firmware & updates
+      sub: Real pinball
+      path: docs/firmware/
+      image: docs/img/card-firmware.webp
+      lookup: true
+      text: Firmware, Raspberry Pi software and colorizations for your PPUC/DMD, per revision.
+      pages:
+        - title: REV 3 & RetroDMD
+          sub: Current generation
+          path: docs/firmware/rev3/
+          image: docs/img/card-firmware.webp
+          text: The full-size board on the back of the panels, with the RP2354B and a Raspberry Pi Zero 2W.
+        - title: REV 2
+          sub: RP2354B board
+          path: docs/firmware/rev2/
+          image: img/story/10-rev2-installed.webp
+          text: The small RP2354B board with the Raspberry Pi on its 40-pin header.
+        - title: REV 1
+          sub: Supporter Edition
+          path: docs/firmware/rev1/
+          image: img/story/07-rev1-installed.webp
+          text: REV. 1A, 1B and 1C. The board with an RP2040, an ESP32-S3 and a Raspberry Pi Zero 2W.
+    - id: virtual-pinball
+      title: ZeDMD
+      sub: Virtual pinball
+      path: docs/virtual-pinball/zedmd/
+      image: assets/img/hero/zedmd.webp
+      image_fit: contain
+      text: Your PPUC/DMD as a ZeDMD, the DMD for virtual pinball use.
+      pages:
+        - title: Set up a ZeDMD
+          sub: Firmware and first start
+          path: docs/virtual-pinball/zedmd/
+          text: Get the ZeDMD firmware for 128x32, 192x64 or 256x64, flash it in your browser or by drag and drop, and set it up.
 
   # Donation pages of the people behind PPUC/DMD. Markus's is linked from the footer ("buy him a
   # coffee"); leave it out to show no link there.
@@ -60,7 +105,7 @@ extra:
     - title: Serum
       path: serum/
     - title: Docs
-      path: firmware/
+      path: docs/
     - title: About
       path: about/
 

@@ -1,0 +1,18 @@
+{#- A page that moved: sends the visitor on to `redirect` (front matter, relative to the site root). Used for
+    the old /firmware/ pages, which are now under /docs/firmware/, and for /docs/virtual-pinball/, whose only
+    page is /docs/virtual-pinball/zedmd/. #}
+{%- set target = page.meta.redirect | url %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ page.title }} · PPUC/DMD</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="{{ config.site_url }}{{ page.meta.redirect }}">
+  <meta http-equiv="refresh" content="0; url={{ target }}">
+  <script>location.replace({{ target | tojson }} + location.hash)</script>
+</head>
+<body>
+  <p>This page has moved to <a href="{{ target }}">{{ config.site_url }}{{ page.meta.redirect }}</a>.</p>
+</body>
+</html>

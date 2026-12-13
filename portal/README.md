@@ -5,7 +5,7 @@ Two small Cloudflare Workers do what the static site cannot:
 - **The author portal** (`portal/worker.js`): authors of Serum colorizations sign in with GitHub at
   `/serum/authors/edit/` and change their profile and colorizations.
 - **The firmware look-up** (`portal/firmware-worker.js`): customers type their device's Product ID on
-  `/firmware/` and download the firmware made for it.
+  `/docs/firmware/` and download the firmware made for it.
 
 They are separate on purpose: the look-up is public and needs no account, so it never holds the portal's
 GitHub keys.
@@ -83,7 +83,7 @@ Repo: the variables `PORTAL_APP_ID` and `PORTAL_API` (the worker address), and t
  the PPUC/DMD team ─────► POST /firmware/links ──► FIRMWARE (KV storage)
                           (with FIRMWARE_TOKEN)           │
                                                           ▼
- /firmware/ on the site ► POST /firmware/find ───► the device's download links
+ /docs/firmware/ ───────► POST /firmware/find ───► the device's download links
  · the visitor types       (limited per visitor)
    the Product ID
 ```
@@ -94,7 +94,7 @@ Repo: the variables `PORTAL_APP_ID` and `PORTAL_API` (the worker address), and t
 - Stored: per device, under a hash of its ID, its download links; and per IP address, under a hash, the
   times of its look-ups and the early-device numbers it tried, for at most a day. The links are never in this repo.
 
-The page part is `theme/firmware.html` and `theme/assets/js/firmware-find.js`.
+The page part is `theme/docs-section.html` and `theme/assets/js/firmware-find.js`.
 
 ### Configuration
 
@@ -104,4 +104,4 @@ The page part is `theme/firmware.html` and `theme/assets/js/firmware-find.js`.
 | `FIRMWARE_TOKEN` | Secret | a long random text |
 | `FIRMWARE` | KV namespace binding | where the links are kept |
 
-Repo: the variable `FIRMWARE_API` (the worker address) shows the look-up on `/firmware/`.
+Repo: the variable `FIRMWARE_API` (the worker address) shows the look-up on `/docs/firmware/`.

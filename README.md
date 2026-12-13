@@ -16,12 +16,21 @@ The site is built with [MkDocs](https://www.mkdocs.org/) and its own theme in `t
 | `/serum/authors/edit/` | The author portal ([portal/README.md](portal/README.md)) |
 | `/about/` | `pages/about.md`, `theme/story.html` |
 | `/distributors/` | `pages/distributors.md`, `theme/distributors.html` |
-| `/firmware/` | `pages/firmware/`, `theme/firmware.html`, with the firmware look-up ([portal/README.md](portal/README.md#firmware-downloads)) |
+| `/docs/` | `pages/docs/index.md`, `theme/docs.html`: a card per docs section |
+| `/docs/<section>/` | `pages/docs/<section>/index.md`, `theme/docs-section.html`: the section's pages, on `/docs/firmware/` with the firmware look-up ([portal/README.md](portal/README.md#firmware-downloads)) |
+| `/docs/<section>/<page>/` | `pages/docs/<section>/`, `theme/doc.html` |
+| `/firmware/` and below | `pages/firmware/`: the old firmware pages, now `theme/redirect.html` pages that send visitors on to `/docs/firmware/` |
 | `/imprint/`, `/privacy/`, `/terms/` | `pages/*.md`, `theme/legal.html` |
 
 ## Where things are
 
-- **Display variants, distributors and the header navigation** are data in `mkdocs.yml` under `extra:`.
+- **Display variants, distributors, the docs pages and the header navigation** are data in `mkdocs.yml` under
+  `extra:`. A new docs page goes into the folder of its section in `pages/docs/`
+  with `template: doc.html`, and into `pages:` of that section in `extra.docs`, so the docs pages, the sidebar and the
+  previous/next links show it.
+- **ZeDMD firmware** for the firmware picker on `/docs/virtual-pinball/zedmd/` goes in
+  `pages/docs/virtual-pinball/files/`: unpack the `ZeDMD-RP2350_*_PPUCDMD` artifacts of the ZeDMD build there, so
+  each has its folder with `firmware.uf2` and `firmware-update.uf2`.
   Distributor logos go into `theme/assets/img/distributors/`, dot matrix frames (`.raw`) into
   `theme/assets/dmd/`.
 - **Serum authors and colorizations:** one file per author, `data/serum/authors/<id>.yml`;

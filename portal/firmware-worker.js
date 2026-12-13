@@ -5,7 +5,7 @@
  * and needs no account, and never sees the portal's GitHub keys.
  *
  * - The PPUC/DMD team sends it each device's download links, with FIRMWARE_TOKEN (/firmware/links).
- * - A visitor of /firmware/ on the site types their device's ID and gets that device's links
+ * - A visitor of /docs/firmware/ on the site types their device's ID and gets that device's links
  *   (/firmware/find). No sign-in; look-ups are limited per visitor (see refusal).
  * The links are kept in Cloudflare (the FIRMWARE storage), never in a repo.
  *

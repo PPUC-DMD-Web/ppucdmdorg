@@ -1,0 +1,76 @@
+{% extends "main.html" %}
+
+{#- The page of one docs section, /docs/<section>/ (`section: <id>` in the front matter): a card per page of
+    that section in extra.docs (mkdocs.yml), then the hint. With `lookup: true` on the section, the firmware
+    look-up comes last. #}
+{% block content %}
+{%- set ns = namespace(s=none) %}
+{%- for x in config.extra.docs %}{% if x.id == page.meta.section %}{% set ns.s = x %}{% endif %}{% endfor %}
+{%- set s = ns.s %}
+<div class="wrap page">
+  <nav class="crumb-trail" aria-label="Breadcrumb"><a href="{{ 'docs/' | url }}">Docs</a></nav>
+  <header class="page-head">
+    <h1>{{ page.meta.heading or page.title }}</h1>
+    <div class="page-lead">{{ page.content | safe }}</div>
+  </header>
+
+  {%- if s %}
+  <section class="doc-group" aria-labelledby="doc-pages-title">
+    <header class="doc-group-head">
+      <h2 id="doc-pages-title">{{ page.meta.pages_title or 'In this section' }}</h2>
+    </header>
+    <div class="doc-grid">
+      {%- for d in s.pages %}
+      <a class="doc-card{% if d.image %} doc-card--media{% endif %}" href="{{ d.path | url }}">
+        {%- if d.image %}
+        <span class="doc-card-media"><img src="{{ d.image | url }}" alt="" loading="lazy"></span>
+        {%- endif %}
+        <span class="doc-card-body">
+          {%- if d.sub %}<span class="doc-card-sub">{{ d.sub }}</span>{% endif %}
+          <span class="doc-card-title">{{ d.title }}</span>
+          <span class="doc-card-text">{{ d.text }}</span>
+          <span class="doc-card-cta">Read <span aria-hidden="true">&rarr;</span></span>
+        </span>
+      </a>
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endif %}
+
+  {%- if page.meta.hint %}
+  <aside class="callout callout--hint">
+    <h2>{{ page.meta.hint_title or 'Need a hand?' }}</h2>
+    <p>{{ page.meta.hint | safe }}</p>
+  </aside>
+  {%- endif %}
+  {#- The firmware look-up (assets/js/firmware-find.js): the visitor types their device ID and the worker
+      at extra.firmware_api answers with that device's MEGA links. Only while that is set (mkdocs.yml). #}
+  {%- if s and s.lookup and config.extra.firmware_api %}
+  <section class="fw-find" id="get-your-files" data-firmware-find data-api="{{ config.extra.firmware_api }}" aria-labelledby="fw-find-title">
+    <div class="fw-find-head">
+      <h2 id="fw-find-title">Get your files</h2>
+      <p>Type the ID of your PPUC/DMD to download the newest firmware image or color file made for it.</p>
+    </div>
+    <form class="fw-find-form" novalidate>
+      <div class="field">
+        <label class="label" for="fw-id">Device ID</label>
+        <input id="fw-id" name="id" autocomplete="off" spellcheck="false" autocapitalize="characters"
+          maxlength="40" placeholder="AA01-1A2B-3C4D-5E6F">
+      </div>
+      <button class="btn btn--primary" type="submit">Find my files</button>
+    </form>
+    <p class="field-hint">The Product ID has 16 characters, such as AA01-1A2B-3C4D-5E6F. Early devices have a number
+      from 1 to 120 instead. One look-up every 25 seconds.</p>
+    <div class="fw-find-result" aria-live="polite"></div>
+  </section>
+  {%- endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{%- set ns = namespace(lookup=false) %}
+{%- for x in config.extra.docs %}{% if x.id == page.meta.section and x.lookup %}{% set ns.lookup = true %}{% endif %}{% endfor %}
+{%- if ns.lookup and config.extra.firmware_api %}
+<script src="{{ 'assets/js/firmware-find.js' | url }}" defer></script>
+{%- endif %}
+{% endblock %}

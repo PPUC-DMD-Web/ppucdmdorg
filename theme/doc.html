@@ -1,0 +1,75 @@
+{% extends "main.html" %}
+
+{#- A page of the docs (pages/docs/<section>/*.md, `template: doc.html`). Beside the text: the page's own
+    headings, then the tree of every docs section in extra.docs (mkdocs.yml) with this page's section open;
+    below it the previous and next page of that section. `scripts:` in the front matter lists extra scripts
+    (paths from the site root), such as the settings menu simulator. #}
+{% block content %}
+{%- set ns = namespace(s=none, list=[], prev=none, next=none, here=-1) %}
+{%- for x in config.extra.docs %}{% for d in x.pages %}{% if page.url == d.path %}{% set ns.s = x %}{% endif %}{% endfor %}{% endfor %}
+{%- if ns.s %}{% set ns.list = ns.s.pages %}{% endif %}
+{%- for d in ns.list %}{% if page.url == d.path %}{% set ns.here = loop.index0 %}{% endif %}{% endfor %}
+{%- if ns.here > 0 %}{% set ns.prev = ns.list[ns.here - 1] %}{% endif %}
+{%- if ns.here >= 0 and ns.here + 1 < ns.list | length %}{% set ns.next = ns.list[ns.here + 1] %}{% endif %}
+{%- set has_toc = page.toc and (page.toc | list | length) > 0 and (page.toc | first).children %}
+<div class="wrap page page--toc">
+  <article class="prose">
+    <nav class="crumb-trail" aria-label="Breadcrumb">
+      <a href="{{ 'docs/' | url }}">Docs</a>
+      {%- if ns.s %}<span aria-hidden="true">/</span><a href="{{ ns.s.path | url }}">{{ ns.s.title }}</a>{% endif %}
+    </nav>
+    {{ page.content | safe }}
+
+    {%- if ns.prev or ns.next %}
+    <nav class="doc-pager" aria-label="More in {{ ns.s.title }}">
+      {%- if ns.prev %}
+      <a class="doc-pager-link" href="{{ ns.prev.path | url }}" rel="prev">
+        <span class="doc-pager-dir">&larr; Previous</span>
+        <span class="doc-pager-title">{{ ns.prev.nav or ns.prev.title }}</span>
+      </a>
+      {%- else %}<span></span>{% endif %}
+      {%- if ns.next %}
+      <a class="doc-pager-link doc-pager-link--next" href="{{ ns.next.path | url }}" rel="next">
+        <span class="doc-pager-dir">Next &rarr;</span>
+        <span class="doc-pager-title">{{ ns.next.nav or ns.next.title }}</span>
+      </a>
+      {%- endif %}
+    </nav>
+    {%- endif %}
+  </article>
+  <aside class="toc" aria-label="On this page">
+    {%- if has_toc %}
+    <p class="toc-title">On this page</p>
+    <ul>
+      {%- for h in (page.toc | first).children %}
+      <li><a href="{{ h.url }}">{{ h.title }}</a></li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+    <nav class="doc-nav" aria-label="Docs">
+      <p class="toc-title">Docs</p>
+      <ul class="doc-tree">
+        {%- for x in config.extra.docs %}
+        {%- set open = ns.s and ns.s.id == x.id %}
+        <li class="doc-tree-section{% if open %} is-open{% endif %}">
+          <a href="{{ x.path | url }}">{{ x.title }}</a>
+          {%- if open %}
+          <ul>
+            {%- for d in x.pages %}
+            <li><a href="{{ d.path | url }}"{% if page.url == d.path %} class="is-active" aria-current="page"{% endif %}>{{ d.nav or d.title }}</a></li>
+            {%- endfor %}
+          </ul>
+          {%- endif %}
+        </li>
+        {%- endfor %}
+      </ul>
+    </nav>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{%- for js in page.meta.scripts or [] %}
+<script src="{{ js | url }}" defer></script>
+{%- endfor %}
+{% endblock %}

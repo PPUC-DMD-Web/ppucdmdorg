@@ -1,5 +1,5 @@
 /*
- * "Get your files" on /firmware/ (theme/firmware.html): the visitor types their device ID, the worker at
+ * "Get your files" on /docs/firmware/ (theme/docs-section.html): the visitor types their device ID, the worker at
  * data-api (portal/firmware-worker.js, /firmware/find) answers with that device's newest image and color file, and
  * each becomes a button to its MEGA page. The worker allows one look-up every 25 seconds per visitor; the
  * button counts that down.
