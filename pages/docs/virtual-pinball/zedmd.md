@@ -32,9 +32,6 @@ With ZeDMD, your PPUC/DMD becomes the display of a virtual pinball cabinet conne
   <p class="zf-status" aria-live="polite"></p>
 </div>
 
-**Flash in the browser** works in Chrome, Edge and Opera GX. Not using any of those browsers? Click
-**Download .uf2** and follow the steps below.
-
 ## Flash by drag and drop
 
 1. Disconnect the display. Hold down the **BOOTSEL** button near the USB-C port.
