@@ -45,3 +45,9 @@ service; the Privacy page describes them. Adding an external service means updat
 
 `.github/workflows/deploy.yml` builds `main` and publishes it to GitHub Pages. The repo variables
 `PORTAL_API` and `FIRMWARE_API` turn on the author portal and the firmware look-up.
+
+## License
+
+The [MIT License](LICENSE.md) covers only the source code of this website. It does not cover the PPUC/DMD
+firmware or any firmware file offered for download, and it does not cover the Serum colorizations: each
+colorization comes with the license its author chose, shown on its page.
