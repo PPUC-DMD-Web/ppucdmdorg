@@ -62,7 +62,7 @@
     if (maker) p.set("maker", maker);
     if (author) p.set("author", author);
     if (display) p.set("display", display);
-    if (sort !== "game") p.set("sort", sort);
+    if (sort !== "updated") p.set("sort", sort);
     var qs = p.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
