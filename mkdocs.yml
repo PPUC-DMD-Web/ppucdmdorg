@@ -43,6 +43,11 @@ extra:
   github: https://github.com/PPUC
   ppuc: https://ppuc.org
 
+  # The address of the firmware worker (portal/firmware-worker.js), which finds a device's downloads (portal/README.md, "Firmware
+  # downloads"), from the repo variable FIRMWARE_API. With it, /firmware/ shows "Get your files": a visitor
+  # types their device ID and gets its MEGA links. The links are never in this repo.
+  firmware_api: !ENV [FIRMWARE_API, ""]
+
   # Donation pages of the people behind PPUC/DMD. Markus's is linked from the footer ("buy him a
   # coffee"); leave it out to show no link there.
   donate:

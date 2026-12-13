@@ -1,65 +1,47 @@
 # ppucdmd.org
 
 Source of [ppucdmd.org](https://ppucdmd.org), the website of PPUC/DMD: a full-colour replacement dot
-matrix display for real and virtual pinball machines. It uses libraries maintained by
-[PPUC](https://ppuc.org), the open-source Pinball Power-Up Controller project, which is not involved in
-selling the displays.
+matrix display for real and virtual pinball machines. The open-source [PPUC](https://ppuc.org) project is
+not involved in anything commercial.
 
-## Structure
+The site is built with [MkDocs](https://www.mkdocs.org/) and its own theme in `theme/`.
 
-| URL | Page |
+## Pages
+
+| URL | Source |
 | --- | --- |
-| `/` | Home: hero, specifications and the display line-up (`pages/index.md`, `theme/home.html`) |
-| `/displays/` | The display line-up (`pages/displays/index.md`, `theme/displays.html`) |
-| `/displays/<id>/` | One display: where to buy it and its colorizations (generated, `theme/display.html`) |
-| `/serum/` | Serum (`pages/serum/index.md`, `theme/serum.html`) |
-| `/serum/colorizations/` | All colorizations (`pages/serum/colorizations.md`, `theme/serum-list.html`) |
-| `/serum/colorizations/<slug>/` | One colorization with its screenshots (generated, `theme/serum-colorization.html`) |
-| `/serum/authors/`, `/serum/authors/<id>/` | Colorization authors and their profiles (generated, `theme/serum-author*.html`) |
-| `/serum/authors/edit/` | The author portal; without `PORTAL_API` a form that opens a GitHub issue (`theme/serum-edit.html`, [portal/README.md](portal/README.md)) |
-| `/about/` | About with the storyline (`pages/about.md`, `theme/story.html`, pictures in `pages/img/`); the old `/idea/` redirects here (`pages/idea/index.html`) |
-| `/distributors/` | Distributors (`pages/distributors.md`, `theme/distributors.html`) |
-| `/firmware/` | Docs: firmware & updates, with `rev3/` and `legacy/` guides (`pages/firmware/`, `theme/firmware.html`) |
-| `/imprint/`, `/privacy/`, `/terms/` | Imprint, Privacy policy and Terms of use (`pages/*.md`, `theme/legal.html`) |
+| `/` | `pages/index.md`, `theme/home.html` |
+| `/displays/`, `/displays/<id>/` | `pages/displays/`, `theme/displays.html`, `theme/display.html` |
+| `/serum/` and below | `pages/serum/`, `theme/serum*.html`, generated from `data/serum/` |
+| `/serum/authors/edit/` | The author portal ([portal/README.md](portal/README.md)) |
+| `/about/` | `pages/about.md`, `theme/story.html` |
+| `/distributors/` | `pages/distributors.md`, `theme/distributors.html` |
+| `/firmware/` | `pages/firmware/`, `theme/firmware.html`, with the firmware look-up ([portal/README.md](portal/README.md#firmware-downloads)) |
+| `/imprint/`, `/privacy/`, `/terms/` | `pages/*.md`, `theme/legal.html` |
 
-The site is run by a business, so it needs an Imprint (article 3:15d of the Dutch Civil Code) and a
-Privacy policy (GDPR). The Terms of use are optional. All three pages share the operator details in
-`mkdocs.yml` under `extra.legal`. A value starting with `TODO` shows a warning on the pages, and the deploy
-fails on one starting with `"TODO:`. When the Privacy or Terms text changes, update `extra.legal.updated`.
+## Where things are
 
-Keep the site free of third-party requests (web fonts, embeds, analytics): fonts are served from
-`theme/assets/fonts/`, so the Privacy page can say that only the host, GitHub Pages, receives data while
-someone browses. Adding an external service, or a new kind of outbound link, means updating that page. The
-author portal is the one exception; the Privacy page describes it while `PORTAL_API` is set.
+- **Display variants, distributors and the header navigation** are data in `mkdocs.yml` under `extra:`.
+  Distributor logos go into `theme/assets/img/distributors/`, dot matrix frames (`.raw`) into
+  `theme/assets/dmd/`.
+- **Serum authors and colorizations:** one file per author, `data/serum/authors/<id>.yml`;
+  `data/serum.yml` explains the fields. `hooks/serum.py` generates the author, colorization and display
+  pages from them. Pictures are in `theme/assets/img/authors/` and `theme/assets/img/serum/`.
+- **Operator details** for the Imprint, Privacy and Terms pages are in `mkdocs.yml` under `extra.legal`.
+  When the Privacy or Terms text changes, update `extra.legal.updated`.
 
-The site is built with [MkDocs](https://www.mkdocs.org/) and its own small theme in `theme/`. Pages are
-Markdown files in `pages/`. The display variants, the distributors and the header navigation are data in
-`mkdocs.yml` under `extra:`, so adding a distributor or a display size only needs a change there.
-Distributor logos go into `theme/assets/img/distributors/`, dot matrix frames (`.raw`) into
-`theme/assets/dmd/`.
+The site loads nothing from other websites: fonts and pictures are served from the site itself, and there
+is no tracking. The author portal and the firmware look-up are the only parts that talk to another
+service; the Privacy page describes them. Adding an external service means updating that page too.
 
-Each Serum author has a file `data/serum/authors/<id>.yml` with their profile and the colorizations they are
-the main author of; `data/serum.yml` explains the fields and holds the licenses and defaults. `hooks/serum.py`
-reads them (through `tools/serum_data.py`) and generates the author, colorization and display pages
-(`hooks/anchors.py` only tells the link check about anchors that templates add). Authors change their own
-file through the author portal, see [portal/README.md](portal/README.md); author pictures and banners are in
-`theme/assets/img/authors/`. A colorization's backglass picture is
-`theme/assets/img/serum/backglass/<name>.webp` (sources in `data/backglass.yml`), its screenshots are
-`theme/assets/img/serum/shots/<slug>/*.webp`, and `displays:` says which displays it is made for.
-
-`source/` holds working files for the artwork (photos, cutouts), on your own computer only: it is not in
-the repo (`.gitignore`) and not part of the built site.
-
-## Build / run locally
+## Build and run locally
 
 1. `python3 -m venv venv`
-2. `source venv/bin/activate` or `.\venv\Scripts\activate`
+2. `source venv/bin/activate` (Windows: `.\venv\Scripts\activate`)
 3. `pip install -r requirements.txt`
-4. `mkdocs serve` and open `http://localhost:8000`, or `mkdocs build` to build into `site/`
+4. `mkdocs serve` and open http://localhost:8000, or `mkdocs build` to build into `site/`
 
 ## Deployment
 
-The `main` branch is built and deployed to GitHub Pages by `.github/workflows/deploy.yml`. In the repo's
-Settings > Pages, the source is "GitHub Actions" and the custom domain is `ppucdmd.org`. The repo variable
-`PORTAL_API` turns the author portal on. Its submissions arrive as pull requests that
-`.github/workflows/portal.yml` applies and, for verified authors, merges, which deploys the site.
+`.github/workflows/deploy.yml` builds `main` and publishes it to GitHub Pages. The repo variables
+`PORTAL_API` and `FIRMWARE_API` turn on the author portal and the firmware look-up.

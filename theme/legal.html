@@ -56,11 +56,14 @@
 
     {%- elif page.meta.legal == 'privacy' %}
     {%- set portal = config.extra.serum_links.portal_api %}
+    {%- set finder = config.extra.firmware_api %}
     <h1>Privacy policy</h1>
     <p class="lead">This policy explains which personal data is processed when you visit ppucdmd.org, according to the
       EU General Data Protection Regulation (GDPR). In short: this website sets no cookies, has no tracking or
       analytics and loads nothing from other websites.{% if portal %} The one exception is the author portal, for the
-      authors of colorizations who sign in to change their pages: see below.{% endif %}</p>
+      authors of colorizations who sign in to change their pages: see below.{% endif %}{% if finder %} When you look
+      up the files of your device on the Firmware page, your device ID is sent to a small service of ours: see
+      below.{% endif %}</p>
 
     <h2>Controller</h2>
     <p>The controller responsible for data processing on this website is:</p>
@@ -82,6 +85,22 @@
       the author portal, below){% endif %}. Fonts, pictures and the video
       preview are served from this website itself, so no data is sent to font services, video platforms or other third
       parties while you browse.</p>
+
+    {%- if finder %}
+
+    <h2>Firmware look-up</h2>
+    <p>On the Firmware page you can type the ID of your PPUC/DMD to get the download links of the firmware and color
+      files made for it. Only those who use it are affected; browsing the website is not. The ID you type is sent to
+      a small service of ours at Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA, which receives your
+      IP address and browser data like any web server. To limit how often one connection can look up IDs, the
+      service keeps, for at most one day, a scrambled form of your IP address (a hash) with the times of your
+      look-ups and, for early devices without a Product ID, the device numbers you typed. It stores nothing else
+      about you, and a Product ID you typed is not kept. The download itself opens on MEGA (mega.nz), whose privacy policy applies from then on.</p>
+    <p>The legal basis is article 6 (1) (b) GDPR: you ask us for the files of your device; and our legitimate interest
+      in keeping the look-up from being misused (article 6 (1) (f) GDPR). Cloudflare may process data in the USA and
+      is certified under the EU-U.S. Data Privacy Framework. More information:
+      <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>.</p>
+    {%- endif %}
 
     {%- if portal %}
 
@@ -107,7 +126,8 @@
     {%- endif %}
 
     <h2>Links to other websites</h2>
-    <p>This website links to other websites, such as GitHub, Discord, YouTube, Pinside, VPUniverse, ppuc.org, the
+    <p>This website links to other websites, such as GitHub, Discord, YouTube, Pinside, VPUniverse, ppuc.org,{% if finder %}
+      MEGA (firmware downloads),{% endif %} the
       websites of the distributors and the websites and donation pages of colorization authors. Data is only sent to
       them when you follow such a link. From then on, the privacy policy of that
       website applies.</p>

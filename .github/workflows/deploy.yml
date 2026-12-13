@@ -36,6 +36,9 @@ jobs:
         env:
           # The address of the author portal worker (portal/README.md); empty until it is set up.
           PORTAL_API: ${{ vars.PORTAL_API }}
+          # The firmware worker (portal/firmware-worker.js), for the look-up on /firmware/ (portal/README.md, "Firmware
+          # downloads"); empty until its storage is set up.
+          FIRMWARE_API: ${{ vars.FIRMWARE_API }}
 
       - name: Verify structure
         run: |
