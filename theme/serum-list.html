@@ -41,9 +41,8 @@
     <label class="field">
       <span class="label">Sort by</span>
       <select name="sort">
-        <option value="game">Game</option>
-        <option value="updated" selected>Latest update</option>
-        <option value="year">Year of the game</option>
+        <option value="updated" selected>Last updated</option>
+        <option value="game">Alphabetical</option>
       </select>
     </label>
   </form>
@@ -64,7 +63,7 @@
       <tbody data-serum-rows>
         {%- for c in s.colorizations %}
         <tr id="{{ c.key }}"
-            data-game="{{ c.game | lower }}" data-updated="{{ c.updated }}" data-year="{{ c.year }}" data-maker="{{ c.maker }}"
+            data-game="{{ c.game | lower }}" data-updated="{{ c.updated }}" data-maker="{{ c.maker }}"
             data-authors="{% for a in c.author_list %}{{ a.id }} {% endfor %}" data-displays="{{ c.displays | join(' ') }} "
             data-search="{{ (c.game ~ ' ' ~ c.rom ~ ' ' ~ c.maker ~ ' ' ~ c.year ~ ' ' ~ (c.author_list | map(attribute='name') | join(' ')) ~ ' ' ~ (c.author_list | map(attribute='aka') | sum(start=[]) | join(' '))) | lower }}">
           <td class="col-game">

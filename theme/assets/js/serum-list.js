@@ -19,7 +19,11 @@
   // Start from the address.
   var params = new URLSearchParams(location.search);
   ["q", "maker", "author", "display", "sort"].forEach(function (k) {
-    if (params.has(k) && form.elements[k]) form.elements[k].value = params.get(k);
+    var el = form.elements[k];
+    if (!params.has(k) || !el) return;
+    // A sort that no longer exists (an old link with ?sort=year) keeps the default.
+    if (el.tagName === "SELECT" && !Array.prototype.some.call(el.options, function (o) { return o.value === params.get(k); })) return;
+    el.value = params.get(k);
   });
 
   function words(s) {
@@ -46,7 +50,6 @@
 
     var sorted = rows.slice().sort(function (a, b) {
       if (sort === "updated") return b.dataset.updated.localeCompare(a.dataset.updated);
-      if (sort === "year") return (a.dataset.year || "9999").localeCompare(b.dataset.year || "9999") || a.dataset.game.localeCompare(b.dataset.game);
       return a.dataset.game.localeCompare(b.dataset.game);
     });
     sorted.forEach(function (tr) { body.appendChild(tr); });
