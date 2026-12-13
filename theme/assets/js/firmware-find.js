@@ -66,7 +66,7 @@
       var item = el("li", "fw-find-file");
       var text = el("div", "fw-find-file-text");
       text.appendChild(el("span", "fw-find-kind", KINDS[f.kind] || f.kind));
-      text.appendChild(el("span", "fw-find-meta", f.name + " · made " + f.shared.slice(0, 10)));
+      text.appendChild(el("span", "fw-find-meta", f.name + " · generated " + f.shared.slice(0, 10)));
       var link = el("a", "btn btn--sm", "Download");
       link.href = f.link;
       link.target = "_blank";
@@ -76,8 +76,6 @@
       list.appendChild(item);
     });
     result.appendChild(list);
-    result.appendChild(el("p", "fw-find-note", "The download opens on MEGA. These files are made for your device " +
-      "only: they do not work on another PPUC/DMD."));
   }
 
   form.addEventListener("submit", function (event) {

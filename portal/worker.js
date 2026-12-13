@@ -37,7 +37,7 @@ const MAX_FILE = 100 * 1024 * 1024;     // Cloudflare's limit for a request body
 const MAX_PICTURE = 3 * 1024 * 1024;    // one picture, after the portal has made it smaller
 const MAX_PICTURES = 40;
 const MAX_REQUEST = 400 * 1024;         // request.json
-const FILE_TYPES = /\.(cromc|crom|crz)$/i;
+const FILE_TYPES = /\.cromc$/i;
 const MAX_UPLOADS_A_DAY = 10;           // files one author may upload in 24 hours
 const SUBMIT_PAUSE = 10 * 1000;         // between two submissions of one author
 
@@ -370,7 +370,7 @@ async function upload(request, env, url, user) {
   const slug = clean(url.searchParams.get("slug"), 60).toLowerCase() || "colorization";
   const version = clean(url.searchParams.get("version"), 30) || "new";
   const game = String(url.searchParams.get("game") || slug).slice(0, 80);
-  if (!FILE_TYPES.test(name)) throw new UserError("Upload a Serum file: .cROMc, .cROM or .cRZ.");
+  if (!FILE_TYPES.test(name)) throw new UserError("Upload a Serum file in the .cROMc format.");
   if (!size) throw new UserError("The file is empty.");
   if (size > MAX_FILE) throw new UserError("The file is larger than 100 MB. Please contact us on Discord.");
   // Not more than a few files a day: an upload costs storage, and anyone with a GitHub account can sign in.

@@ -1972,7 +1972,6 @@ html:has(.cz-notes[open]) { overflow: hidden; scrollbar-gutter: stable; }
   border-radius: 12px;
 }
 .shot img { display: block; max-width: 100%; height: auto; max-height: 240px; width: auto; border-radius: 4px; image-rendering: auto; }
-.shot-credit { margin: 14px 0 0; font-size: 0.85rem; color: var(--muted); }
 
 
 /* Links from the cards and the list to the colorization pages */

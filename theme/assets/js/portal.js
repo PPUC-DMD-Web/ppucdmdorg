@@ -714,7 +714,7 @@
       ' <button type="button" class="portal-link" data-act="unfile">Undo</button></p>';
     else if (col.existingFile) file += '<p class="muted">Current: <a href="' + esc(col.existingFile) + '" rel="noopener">' + esc(decodeURIComponent(col.existingFile.split("/").pop())) + "</a></p>";
     file += '<div class="portal-progress" data-progress hidden><span></span></div>' +
-      '<label class="portal-file"><input type="file" accept=".cROMc,.cROM,.cRZ,.cromc,.crom,.crz" data-act="file"><span class="btn btn--sm">' +
+      '<label class="portal-file"><input type="file" accept=".cROMc,.cromc" data-act="file"><span class="btn btn--sm">' +
       (col.file || col.existingFile ? "Upload a new file" : "Upload the file") + "</span>" +
       '<span class="field-hint">Your .cROMc file, up to 100 MB. Raise the version when you upload a new file.</span></label></div>';
     html += "<fieldset><legend>Release</legend><div class=\"portal-grid\">" +
@@ -916,7 +916,7 @@
 
   // A colorization file goes to the worker at once (a draft release), with a progress bar.
   function uploadFile(col, file) {
-    if (!/\.(cromc|crom|crz)$/i.test(file.name)) { alert("Upload a Serum file: .cROMc, .cROM or .cRZ."); return; }
+    if (!/\.cromc$/i.test(file.name)) { alert("Upload a Serum file in the .cROMc format."); return; }
     if (file.size > 100 * 1048576) { alert("The file is larger than 100 MB. Please contact us on Discord."); return; }
     var slug = col.slug || slugify(col.cur.game) || "colorization";
     var q = "?name=" + encodeURIComponent(file.name) + "&slug=" + encodeURIComponent(slug) +
