@@ -1,0 +1,25 @@
+# The Serum author CLU on ppucdmd.org: the profile, then the colorizations CLU is the main
+# author of. The fields are explained in data/serum.yml. Authors change this file through the author
+# portal (/serum/authors/edit/); editing it by hand is fine too.
+name: CLU
+aka: ["@Lupin1968"]
+github: Lupin1968
+github_id: 172270809
+bio: UK based fan of all this animated or furry.
+avatar: { image: assets/img/authors/clu.webp }
+color: "#3ee8ff"
+background: neon
+
+colorizations:
+  - game: The Addams Family Gold
+    maker: Bally
+    year: 1994
+    rom: tafg_lx3
+    displays: [128x32]
+    updated: 2026-12-13
+    vpu: 33667-the-addams-family-gold-neo-noir-edition
+    file: https://github.com/PastorL69/ppucdmdorg/releases/download/serum/the-addams-family-gold/vnew-202612131401/tafg_lx3.cRZ
+    highlight: The Addams Family Gold Neo-Noir Edition
+    description: |
+      Addams Family looks good with white DMD (Installed on my real machine previously) B&W theme in keeping with original TV series and movie.
+      Idea inspired by "Sin City" movie (B&W with highlights). Aiming to highlight scores, shot directions and features of game.
