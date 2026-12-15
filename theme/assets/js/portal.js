@@ -346,9 +346,12 @@
     }
     return 0;
   }
-  // A version can only go up: not below the highest version the colorization had.
+  // An uploaded file needs a version, and a version can only go up: not below the highest version the
+  // colorization had.
   function versionProblem(col) {
-    if (!col.orig || col.remove) return "";
+    if (col.remove) return "";
+    if (col.file && !text(col.cur.version)) return "Fill in the version of the file you uploaded for " + (col.cur.game || "this colorization") + ".";
+    if (!col.orig) return "";
     var now = versionNums(col.cur.version);
     if (!now) return "";
     var top = null, topText = "";
@@ -360,8 +363,8 @@
       "The version can't go down: " + col.cur.version + " is lower than " + topText + ", the latest version of " + (col.cur.game || "this colorization") + "." : "";
   }
 
-  // What keeps a colorization from being sent: no game name (also refused by tools/portal_apply.py,
-  // but only after sending), or a version that goes down.
+  // What keeps a colorization from being sent: no game name, an uploaded file without a version, or a
+  // version that goes down (all also refused by tools/portal_apply.py, but only after sending).
   function colProblem(col) {
     if (col.remove) return "";
     if (!text(col.cur.game)) return col.isNew ? "Fill in the game of your new colorization." : "Every colorization needs a game name.";
@@ -718,7 +721,7 @@
       (col.file || col.existingFile ? "Upload a new file" : "Upload the file") + "</span>" +
       '<span class="field-hint">Your .cROMc file, up to 100 MB. Raise the version when you upload a new file.</span></label></div>';
     html += "<fieldset><legend>Release</legend><div class=\"portal-grid\">" +
-      input("Version", "version", f.version, ' maxlength="30" placeholder="1.0"', "Or a text, like <em>Not yet released</em>.") +
+      input("Version", "version", f.version, ' maxlength="30" placeholder="1.0"', "Required when you upload a file. Without a file it can be a text, like <em>Not yet released</em>.") +
       input("Tag", "colors", f.colors, ' maxlength="40" placeholder="SD 65K colors"') +
       '</div><p class="portal-warn" data-version-warn' + (versionProblem(col) ? "" : " hidden") + ">" + esc(versionProblem(col)) + "</p>" +
       displays + lic + file + "</fieldset>";

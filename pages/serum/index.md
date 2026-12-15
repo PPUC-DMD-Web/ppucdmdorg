@@ -21,7 +21,7 @@ resolution.
 
 PPUC/DMD is fully capable of running Serum colorizations. On a real pinball machine it does this through a Raspberry Pi Zero 2W
 plugged into the display's 40-pin header. On a virtual pinball machine, the colorization is applied by PC
-software such as DMDExt, which sends the coloured frames to PPUC/DMD over USB.
+software such as DMDExt, which sends the coloured frames over USB.
 
 Step-by-step guides in the docs:
 

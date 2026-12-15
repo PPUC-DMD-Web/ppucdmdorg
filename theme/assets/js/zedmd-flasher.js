@@ -8,8 +8,10 @@
  *
  * Flashing in the browser (Chrome, Edge, Opera on a computer) uses WebUSB and the PICOBOOT interface of the
  * RP2354B bootloader, the one picotool uses: erase, write and read back every 4 KB sector, then restart.
- * A display in BOOTSEL mode is flashed directly. Otherwise the display is first restarted into the bootloader
- * over Web Serial (opening its serial port at 1200 baud); when that can't be done, BOOTSEL by hand is left.
+ * The page restarts the display into that bootloader itself, over Web Serial (opening its serial port at 1200
+ * baud), so nobody has to hold BOOTSEL. The browser asks for a display twice the first time, as it sees the
+ * bootloader as another device: the display, then RP2350 Boot. A display that somebody put in
+ * BOOTSEL mode by hand is not in the first list: it is for drag and drop, or has to be reconnected.
  */
 (function () {
   "use strict";
@@ -25,11 +27,13 @@
   const progress = root.querySelector(".zf-progress");
   const progressBar = progress.querySelector("span");
   let busy = false;
-  let continuing = false;   // the display restarted into its bootloader; the next click opens the USB chooser
+  let waiting = false;      // the display restarted into its bootloader; the next click opens the USB chooser
   const flashLabel = flashBtn.textContent;
 
   const selected = () => root.querySelector('input[name="zf-display"]:checked').value;
   const fileUrl = () => `${base}ZeDMD-${selected()}/${keep.checked ? "firmware-update.uf2" : "firmware.uf2"}`;
+  const CONTINUE = "Click <strong>Continue</strong> and select <strong>RP2350 Boot</strong>. You only need to do this once.";
+  const DRAG = '<a href="#flash-by-drag-and-drop">flash it by drag and drop</a>';
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const hex = (n, w = 8) => "0x" + (n >>> 0).toString(16).padStart(w, "0");
 
@@ -40,6 +44,10 @@
   function setProgress(f) {
     progress.hidden = f === null;
     if (f !== null) progressBar.style.width = Math.round(f * 100) + "%";
+  }
+  function setWaiting(on) {
+    waiting = on;
+    flashBtn.textContent = on ? "Continue" : flashLabel;
   }
 
   // Is the file of this choice on the site?
@@ -56,7 +64,8 @@
     downloadBtn.classList.toggle("is-disabled", !ok);
     downloadBtn.setAttribute("aria-disabled", ok ? "false" : "true");
     setProgress(null);
-    say(ok ? "" : "This firmware is not on the site yet.", ok ? "" : "warn");
+    if (ok) say(waiting ? CONTINUE : "");
+    else say("This firmware is not available yet.", "warn");
   }
   root.addEventListener("change", refresh);
   downloadBtn.addEventListener("click", (e) => {
@@ -230,28 +239,35 @@
     return null;
   }
   async function requestBootDevice() {
-    say("Choose <strong>RP2350 Boot</strong> in the window of your browser.");
+    say("Select <strong>RP2350 Boot</strong> in the browser window.");
     const dev = await navigator.usb.requestDevice({ filters: [{ vendorId: RPI_VID, productId: RP2350_BOOT_PID }] });
     localStorage.setItem(GRANTED_KEY, "1");
     return dev;
   }
 
+  // The running displays this page may use already (only those that are connected).
+  async function knownPorts() {
+    return (await navigator.serial.getPorts()).filter((p) => [ZEDMD_VID, RPI_VID].includes(p.getInfo().usbVendorId));
+  }
+
   // A running display: opening its serial port at 1200 baud restarts it into the bootloader. It drops off USB
-  // while the port opens, so errors here are expected.
-  async function resetToBootloader() {
-    let port;
-    const ports = (await navigator.serial.getPorts()).filter((p) => [ZEDMD_VID, RPI_VID].includes(p.getInfo().usbVendorId));
-    if (ports.length === 1) port = ports[0];
-    else {
-      say("Choose your display in the window of your browser. Is it in BOOTSEL mode already? Close the window.");
-      port = await navigator.serial.requestPort({ filters: [{ usbVendorId: ZEDMD_VID }, { usbVendorId: RPI_VID }] });
-    }
-    say("Restarting the display into its bootloader&hellip;");
+  // while the port opens, so errors here are expected; what counts is that the port is gone.
+  async function resetToBootloader(port) {
+    say("Restarting the display, please wait.");
     try { await port.open({ baudRate: 1200 }); } catch {}
     try { await port.close(); } catch {}
+    const until = performance.now() + 4000;
+    while ((await knownPorts()).includes(port)) {
+      if (performance.now() > until) {
+        throw new FlashError(`The display did not restart. Close other programs that use it and try again, or ${DRAG}.`);
+      }
+      await sleep(100);
+    }
   }
 
   /* ---------- flashing ---------- */
+
+  class FlashError extends Error {}   // its message is complete, and is shown as it is
 
   async function flashDevice(dev, buf) {
     if (!isBootDevice(dev)) throw new Error("The display is not in its bootloader.");
@@ -262,7 +278,7 @@
       await pb.exclusive(EXCLUSIVE_AND_EJECT);   // locks out (and ejects) the RP2350 drive while writing
       const total = img.addrs.length * 2;        // write + read back
       let done = 0;
-      say("Writing the firmware&hellip; Keep the display connected.");
+      say("Flashing the firmware, please wait.");
       for (const r of img.ranges) {
         await pb.erase(r.start, r.end - r.start);
         for (const a of r.addrs) {
@@ -270,7 +286,7 @@
           setProgress(++done / total);
         }
       }
-      say("Checking what was written&hellip;");
+      say("Checking the firmware, please wait.");
       for (const a of img.addrs) {
         const got = await pb.read(a, SECTOR), want = img.sectors.get(a);
         for (let i = 0; i < SECTOR; i++) {
@@ -290,10 +306,38 @@
     return new Uint8Array(await r.arrayBuffer());
   }
 
-  flashBtn.addEventListener("click", async () => {
+  // Find the display, in its bootloader. Null: the browser only opens its USB chooser straight after a click, and
+  // that click has passed, so it takes another one (Continue).
+  async function getBootDevice() {
+    let dev = await findBootDevice();   // in its bootloader, and allowed before
+    if (dev) return dev;
+    const ports = await knownPorts();
+    if (ports.length === 1 || !waiting) {
+      let port = ports[0];
+      if (ports.length !== 1) {
+        say("Select your display in the browser window.");
+        port = await navigator.serial.requestPort({ filters: [{ usbVendorId: ZEDMD_VID }, { usbVendorId: RPI_VID }] });
+      }
+      setWaiting(false);
+      await resetToBootloader(port);
+      setWaiting(true);
+      if (localStorage.getItem(GRANTED_KEY)) dev = await waitForBootDevice(6000);
+      if (dev) return dev;
+      // Too late for the chooser: is the display allowed after all (only the note of it in storage is gone)?
+      if (navigator.userActivation && !navigator.userActivation.isActive) return waitForBootDevice(3000);
+    }
+    try {
+      return await requestBootDevice();
+    } catch (e) {
+      if (e.name === "SecurityError" && navigator.userActivation && !navigator.userActivation.isActive) return null;
+      throw e;
+    }
+  }
+
+  async function flash() {
     if (busy) return;
-    if (!navigator.usb) {
-      say("This browser can't flash over USB. Use Chrome, Edge or Opera on a computer, or download the file.", "warn");
+    if (!navigator.usb || !navigator.serial) {
+      say(`This browser can't flash the display. Use Chrome, Edge or Opera on a computer, or ${DRAG}.`, "warn");
       return;
     }
     busy = true;
@@ -301,47 +345,35 @@
     const firmware = getFirmware(fileUrl());
     firmware.catch(() => {});
     try {
-      let dev = continuing ? null : await findBootDevice();   // already in the bootloader, and allowed before?
-      if (!dev && !continuing && navigator.serial) {
-        try {
-          await resetToBootloader();
-          if (localStorage.getItem(GRANTED_KEY)) dev = await waitForBootDevice(6000);
-        } catch (e) {
-          if (e.name !== "NotFoundError") throw e;   // no display chosen: maybe it is in BOOTSEL mode already
-        }
-      }
+      const dev = await getBootDevice();
       if (!dev) {
-        try {
-          dev = await requestBootDevice();
-        } catch (e) {
-          // The chooser only opens straight after a click; after the restart that click has passed.
-          if (e.name !== "SecurityError" || continuing) throw e;
-          continuing = true;
-          flashBtn.textContent = "Continue";
-          say("The display is in its bootloader. Click <strong>Continue</strong> and choose <strong>RP2350 Boot</strong>.");
-          return;
-        }
+        say(CONTINUE);
+        return;
       }
-      continuing = false;
-      flashBtn.textContent = flashLabel;
+      setWaiting(false);
       setProgress(0);
       await flashDevice(dev, await firmware);
       setProgress(1);
-      say("Done. The display restarts as a ZeDMD.", "ok");
+      say('Flashed successfully. <a href="#first-start">Go to First start</a>', "ok");
     } catch (e) {
       setProgress(null);
-      continuing = false;
-      flashBtn.textContent = flashLabel;
-      if (e.name === "NotFoundError") say("No display chosen. Hold <strong>BOOTSEL</strong> while you connect the USB cable, then try again.", "warn");
-      else if (e.name === "SecurityError" || /claim|Access denied/i.test(e.message))
-        say("The browser can't reach the display. Download the file instead, and drag it onto the RP2350 drive.", "warn");
-      else say(`${e.message} Try again, or download the file and drag it onto the RP2350 drive.`, "warn");
+      if (e instanceof FlashError) say(e.message, "warn");
+      else if (e.name === "NotFoundError") {   // the window of the browser was closed
+        if (waiting) say(CONTINUE);
+        else say("No display selected. Check the USB cable and try again.", "warn");
+      } else {
+        setWaiting(false);
+        if (e.name === "SecurityError" || /claim|Access denied/i.test(e.message))
+          say(`Can't reach the display. Close other programs that use it and try again, or ${DRAG}.`, "warn");
+        else say(`Flashing failed. Try again, or ${DRAG}.`, "warn");
+      }
       if (window.console) console.warn("ZeDMD flashing:", e);
     } finally {
       busy = false;
       flashBtn.disabled = false;
     }
-  });
+  }
+  flashBtn.addEventListener("click", flash);
 
   refresh();
 })();

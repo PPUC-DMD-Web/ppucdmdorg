@@ -524,6 +524,8 @@ class Apply:
             repo = re.escape(self.repo) if self.repo else r"[\w.-]+/[\w.-]+"
             if not re.fullmatch(r"https://github\.com/%s/releases/download/serum/[\w./%%+-]+" % repo, link):
                 raise Refused("%s: the uploaded file has an unexpected address" % c["game"])
+            if not c.get("version"):
+                raise Refused("%s: Version: fill in the version of the file you uploaded" % c["game"])
             c["file"] = link
             rid = upload.get("release_id")
             if isinstance(rid, int):

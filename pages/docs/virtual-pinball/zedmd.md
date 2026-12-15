@@ -23,7 +23,8 @@ With ZeDMD, your PPUC/DMD becomes the display of a virtual pinball cabinet conne
     <label class="zf-option"><input type="radio" name="zf-display" value="RP2350_256x64_P2_PPUCDMD"><span class="zf-option-title">256x64</span><span class="zf-option-sub">2 mm pixels</span></label>
     <label class="zf-option"><input type="radio" name="zf-display" value="RP2350_256x64_P1875_PPUCDMD"><span class="zf-option-title">256x64</span><span class="zf-option-sub">1.875 mm pixels</span></label>
   </fieldset>
-  <label class="zf-keep"><input type="checkbox" name="zf-keep"><span><strong>Click if ZeDMD is already flashed on this display.</strong> Brightness, RGB order and your other settings stay as they are.</span></label>
+  <label class="zf-keep"><input type="checkbox" name="zf-keep"><span><strong>Click if ZeDMD firmware is already flashed on this display.</strong> Brightness, RGB order and your other settings stay as they are.</span></label>
+  <p class="zf-version">Firmware version: <a href="https://github.com/PPUC/ZeDMD/actions/runs/47684145995" title="See this build on GitHub"><strong>ZeDMD 6.1.4</strong></a></p>
   <div class="zf-actions">
     <button type="button" class="btn btn--primary" data-zf="flash" disabled>Flash in the browser</button>
     <a class="btn" data-zf="download" href="#">Download .uf2</a>
@@ -34,10 +35,11 @@ With ZeDMD, your PPUC/DMD becomes the display of a virtual pinball cabinet conne
 
 ## Flash by drag and drop
 
-1. Disconnect the display. Hold down the **BOOTSEL** button near the USB-C port.
-2. While you hold it, connect the display's USB-C port to your computer. Let go of the button.
-3. Your computer shows a new drive called **RP2350**. Drag the `.uf2` file onto it.
-4. The drive disappears after a few seconds: the firmware is flashed, and the display restarts as a ZeDMD.
+1. Grab your display and a USB-C cable. Ensure you have clicked the correct display resolution above, then press **Download .uf2**.
+2. Plug the USB-C cable into your computer, but not into the display yet.
+3. Hold down the **BOOTSEL** button near the display's USB-C port, then plug the other end of the cable into the display. Now let go of the **BOOTSEL** button.
+4. Your computer brings up a new drive called **RP2350**. Drag the downloaded `.uf2` file onto it.
+5. Wait a few seconds. Eventually the drive disappears. The display has now been flashed.
 
 ## First start
 

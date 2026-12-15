@@ -16,6 +16,7 @@ colorizations:
     year: 1994
     rom: tafg_lx3
     displays: [128x32]
+    version: "1.00"
     updated: 2026-12-13
     vpu: 33667-the-addams-family-gold-neo-noir-edition
     highlight: The Addams Family Gold Neo-Noir Edition

@@ -30,7 +30,9 @@ The site is built with [MkDocs](https://www.mkdocs.org/) and its own theme in `t
   previous/next links show it.
 - **ZeDMD firmware** for the firmware picker on `/docs/virtual-pinball/zedmd/` goes in
   `pages/docs/virtual-pinball/files/`: unpack the `ZeDMD-RP2350_*_PPUCDMD` artifacts of the ZeDMD build there, so
-  each has its folder with `firmware.uf2` and `firmware-update.uf2`.
+  each has its folder with `firmware.uf2` and `firmware-update.uf2`. Then set the new version in
+  `pages/docs/virtual-pinball/zedmd.md`, in two places: the firmware picker (`zf-version`, with
+  the link to the build) and the menu (`data-version`).
   Distributor logos go into `theme/assets/img/distributors/`, dot matrix frames (`.raw`) into
   `theme/assets/dmd/`.
 - **Serum authors and colorizations:** one file per author, `data/serum/authors/<id>.yml`;
