@@ -1,0 +1,113 @@
+name: Author portal approval
+
+# Lets a reviewer publish a portal submission that waits for a review, without write access to the repo:
+# they add the label "portal: approved" to its pull request, and this workflow merges it. The Triage role
+# is enough for that (it can add labels and close pull requests, but not push or merge).
+#
+# Only for pull requests of the author portal (portal.yml), and only once portal.yml has applied the
+# submission and labelled it "portal: review". Any other pull request is left alone.
+#
+# pull_request_target: the version of this file on main is used, never the one of the pull request. The
+# site is built in a job of its own, which never sees the app's key.
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: >-
+      github.event.label.name == 'portal: approved' &&
+      github.event.pull_request.state == 'open' &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.user.type == 'Bot' &&
+      startsWith(github.event.pull_request.head.ref, 'portal/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      problem: ${{ steps.check.outputs.problem }}
+    steps:
+      # The commit that was labelled, not whatever the branch holds by now.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Check the submission, and build the site with it
+        id: check
+        env:
+          WAITS: "${{ contains(github.event.pull_request.labels.*.name, 'portal: review') }}"
+        run: |
+          problem() { echo "problem=$1" >> "$GITHUB_OUTPUT"; echo "::error::$1"; exit 0; }
+          if [ "$WAITS" != "true" ] || [ -e portal/request.json ]; then
+            problem "The submission is still being checked. Wait for the label portal: review, then approve it again."
+          fi
+          # A submission only changes the data and the pictures.
+          other=$(git -c core.quotePath=off diff --no-renames --name-only origin/main...HEAD |
+            grep -vE '^(data/.+\.yml|theme/assets/.+\.(webp|png|jpe?g))$' || true)
+          if [ -n "$other" ]; then
+            echo "$other"
+            problem "It changes more than the data and the pictures, so a maintainer has to look at it."
+          fi
+          # As it will be on main, which may have changed since the submission.
+          git config user.name "check"
+          git config user.email "check@localhost"
+          if ! git merge -q --no-edit origin/main; then
+            problem "It conflicts with a newer change on the site. Ask the author to send it again from the portal."
+          fi
+          pip install -q -r requirements.txt
+          if ! mkdocs build; then
+            problem "The site could not be built with it, so a maintainer has to look at it."
+          fi
+
+  merge:
+    needs: check
+    if: ${{ !cancelled() && needs.check.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+      TITLE: ${{ github.event.pull_request.title }}
+      REVIEWER: ${{ github.event.sender.login }}
+      RESULT: ${{ needs.check.result }}
+      PROBLEM: ${{ needs.check.outputs.problem }}
+    steps:
+      # The app's own token, so that the merge starts deploy.yml (see portal.yml).
+      - name: Token of the Author portal app
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.PORTAL_APP_ID }}
+          private-key: ${{ secrets.PORTAL_APP_PRIVATE_KEY }}
+
+      - name: Publish it, or say why not
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+        run: |
+          if [ "$PR_AUTHOR" != "${APP_SLUG}[bot]" ]; then
+            PROBLEM="It was not sent by the author portal."
+          elif [ "$RESULT" != "success" ] && [ -z "$PROBLEM" ]; then
+            PROBLEM="The check failed: see the log of the workflow \"Author portal approval\"."
+          fi
+          # Only the commit that was approved: never something sent after it.
+          if [ -z "$PROBLEM" ] && ! gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch \
+              --match-head-commit "$HEAD_SHA" --subject "$TITLE" \
+              --body "Merged by the author portal: approved by $REVIEWER."; then
+            PROBLEM="It could not be merged. If the author sent something newer, look at that and approve it again."
+          fi
+          if [ -n "$PROBLEM" ]; then
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label "portal: approved" || true
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "**Not published:** $PROBLEM"
+            echo "::error::$PROBLEM"
+            exit 1
+          fi

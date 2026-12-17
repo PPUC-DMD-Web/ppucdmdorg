@@ -21,7 +21,8 @@ GitHub keys.
                           · tools/portal_apply.py applies the change to data/serum/authors/<id>.yml
                           · builds the site to check it
                           · verified author: merges, and the site is deployed
-                          · anyone else: labelled "portal: review"
+                          · anyone else: labelled "portal: review"; a reviewer adds "portal: approved"
+                            and .github/workflows/portal-approve.yml merges it
 ```
 
 An author is **verified** when their file in `data/serum/authors/` has `github: <their login>`. A first
@@ -32,6 +33,19 @@ colorization or changing its authors is always reviewed.
 An uploaded `.cROMc` file waits in a draft release and is published when its pull request is merged, or
 deleted when it is closed.
 
+### Reviewing
+
+Reviewers need the **Triage** role on the repo, not Write: they can label and close pull requests, but not
+push or merge.
+
+- **Publish:** add the label `portal: approved` to a pull request that has the label `portal: review`. The
+  workflow builds the site with it and merges it. If that fails, it takes the label off again and says why
+  in a comment.
+- **Refuse:** close the pull request.
+
+Reload the page before approving: the label approves what the author sent last. It does nothing on a pull
+request that is not from the portal.
+
 ### Files
 
 | File | What it is |
@@ -40,6 +54,7 @@ deleted when it is closed.
 | `hooks/serum.py` | Writes `/serum/portal-data.json`, the data the portal page starts from |
 | `portal/worker.js` | The worker |
 | `.github/workflows/portal.yml` | Applies, checks and merges a submission |
+| `.github/workflows/portal-approve.yml` | Merges a submission a reviewer approved |
 | `tools/portal_apply.py` | Applies a submission, and decides if it needs a review |
 | `tools/serum_data.py` | Reads and writes the author files |
 

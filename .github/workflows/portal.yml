@@ -5,7 +5,8 @@ name: Author portal
 # request. This workflow
 # - applies it to the data (tools/portal_apply.py), builds the site with it, and commits the result to the
 #   branch; then, for a verified author, merges it (the site is deployed by deploy.yml), and otherwise
-#   labels it "portal: review" for a maintainer to merge or close;
+#   labels it "portal: review": a reviewer adds the label "portal: approved" to publish it
+#   (portal-approve.yml), or closes it;
 # - when the pull request is closed: publishes the uploaded colorization files (draft releases) if it was
 #   merged, or deletes them;
 # - once a day: deletes uploaded files that were never sent with a submission.
@@ -116,8 +117,12 @@ jobs:
           label() { gh label create "$1" --color "$2" --description "$3" --force >/dev/null 2>&1 || true; }
           label "portal: review" FBCA04 "Author portal: waits for a maintainer"
           label "portal: publishing" 0E8A16 "Author portal: a verified author's change, merged automatically"
+          label "portal: approved" 1D76DB "Author portal: add this to publish a submission that waits for a review"
           label "portal: refused" B60205 "Author portal: the submission could not be applied"
           unlabel() { gh pr edit "$PR" --remove-label "$1" >/dev/null 2>&1 || true; }
+
+          # An approval was for what was sent before, not for this.
+          unlabel "portal: approved"
 
           if [ "$STATUS" != "0" ]; then
             gh pr comment "$PR" --body-file "$summary"

@@ -713,9 +713,11 @@ def summary_text(result, note=""):
         for r in result["review"]:
             lines.append("- %s" % md(r, login))
         lines.append("")
-        lines.append("Merging this pull request publishes them%s." % (
-            " and makes @%s a verified author: their later changes go live without a review" % result["login"]
-            if result["kind"] in ("claim", "new") else ""))
+        lines.append("To publish them, add the label `portal: approved`. To refuse them, close this pull request.")
+        if result["kind"] in ("claim", "new"):
+            lines.append("")
+            lines.append("Publishing also makes @%s a verified author: their later changes go live without a review."
+                         % result["login"])
     lines.append("")
     lines.append("What changes:")
     for c in result["changes"]:
