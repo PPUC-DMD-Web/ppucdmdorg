@@ -35,7 +35,7 @@ deleted when it is closed.
 
 ### Reviewing
 
-Whoever has the **Triage** role or higher on the repo gets a **Submissions** area in the portal, with the
+Whoever has the **Triage** role or higher on the repo gets an **Author submissions** area in the portal, with the
 submissions that wait. Give someone that role to make them a reviewer (Settings > Collaborators and teams),
 and take it away to stop them. Triage is enough: the worker merges with the rights of the GitHub App, so a
 reviewer needs no write access.

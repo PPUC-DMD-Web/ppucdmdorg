@@ -725,7 +725,7 @@ def summary_text(result, note=""):
         for r in result["review"]:
             lines.append("- %s" % md(r, login))
         lines.append("")
-        lines.append("A reviewer approves or denies them in the author portal, under Submissions.")
+        lines.append("A reviewer approves or denies them in the author portal, under Author submissions.")
         if result["kind"] in ("claim", "new"):
             lines.append("")
             lines.append("Approving them also makes @%s a verified author: their later changes go live without a review."

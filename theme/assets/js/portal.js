@@ -526,6 +526,21 @@
     return S.mode !== "edit" || Object.keys(req.profile).length > 0 || req.colorizations.length > 0;
   }
 
+  // What a reviewer has to approve first, of a verified author: the same rules as tools/portal_apply.py.
+  // One such change makes everything that is sent with it wait.
+  function approvalHint() {
+    var req = buildRequest(), removes = false, makers = false;
+    req.colorizations.forEach(function (c) {
+      if (c.remove) removes = true;
+      else if (c.fields.authors && (c.slug || c.fields.authors.length > 1)) makers = true;   // no slug: a new one
+    });
+    if (!removes && !makers) return "";
+    var more = req.colorizations.length > 1 || Object.keys(req.profile).length > 0;
+    return (removes && makers ? "Removing a colorization and changing who made one need" :
+      removes ? "Removing a colorization needs" : "Changing who made a colorization needs") +
+      " approval by the PPUC/DMD team first." + (more ? " Your other changes wait too." : "");
+  }
+
   // ---- Showing the state: the bar, the summary, the publish button ----
   function refresh() {
     var p = S.profile;
@@ -573,10 +588,11 @@
     else if (bad) hint.textContent = bad;
     else if (!fresh && lines.length) hint.textContent = "These changes have been sent.";
     else if (S.mode === "edit" && waiting() && fresh) {
-      hint.textContent = lines.length ? "Publish again to replace what you sent before." : "What you sent before still waits. To cancel it, click Withdraw above.";
+      hint.textContent = lines.length ? ("Publish again to replace what you sent before. " + approvalHint()).trim() : "What you sent before still waits. To cancel it, click Withdraw above.";
     }
-    else if (S.mode === "edit") hint.textContent = "Goes live within a few minutes, after an automatic check.";
-    else hint.textContent = "The PPUC/DMD team checks your first submission. After that, your changes go live within minutes.";
+    else if (S.mode === "edit") hint.textContent = approvalHint();
+    else hint.textContent = "The PPUC/DMD team checks your first submission. After that, most changes go live without a review.";
+    hint.hidden = !hint.textContent;
     var open = S.open && current();
     // Once the changes are sent, they can no longer be undone here.
     undoBtn.hidden = !(open && !open.isNew && !open.remove && colChange(open) && fresh && !S.sending);

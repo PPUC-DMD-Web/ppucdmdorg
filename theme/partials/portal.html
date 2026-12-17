@@ -19,7 +19,7 @@
 
   <p class="portal-loading" data-view="loading" hidden><span class="portal-spinner" aria-hidden="true"></span> Loading&hellip;</p>
 
-  {#- Signed in: who it is, and the tabs. Submissions is for reviewers only (the worker says who is one). #}
+  {#- Signed in: who it is, and the tabs. Author submissions is for reviewers only (the worker says who is one). #}
   <div class="portal-bar" data-bar hidden>
     <span class="dmd-avatar dmd-avatar--md" data-bar-avatar></span>
     <div class="portal-who">
@@ -32,7 +32,7 @@
   <div class="portal-tabs" role="tablist" data-tabs hidden>
     <button type="button" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="true" data-tab="profile">Profile</button>
     <button type="button" role="tab" id="tab-cols" aria-controls="panel-cols" aria-selected="false" data-tab="cols">Colorizations <span class="portal-count" data-cols-count></span></button>
-    <button type="button" role="tab" id="tab-reviews" aria-controls="panel-reviews" aria-selected="false" data-tab="reviews" hidden>Submissions <span class="portal-count" data-reviews-count></span></button>
+    <button type="button" role="tab" id="tab-reviews" aria-controls="panel-reviews" aria-selected="false" data-tab="reviews" hidden>Author submissions <span class="portal-count" data-reviews-count></span></button>
   </div>
 
   {#- Signed out. #}
@@ -44,7 +44,7 @@
       <a class="btn btn--primary" href="#" data-signin>{{ gh_icon }} Sign in with GitHub</a>
       <ul class="portal-points">
         <li>We only see your GitHub username. We get no access to your account or your repositories.</li>
-        <li>The first time, we check that the profile is yours. After that, your changes go live within minutes.</li>
+        <li>The first time, we check that the profile is yours. After that, most changes go live without a review.</li>
         <li>No GitHub account? <a href="https://github.com/signup" rel="noopener">Create one for free</a>.</li>
       </ul>
     </div>
