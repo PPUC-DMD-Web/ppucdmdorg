@@ -1156,8 +1156,9 @@
         S.pending = p;
         var pull = p.pull;
         if (!pull) return poll(n + 1);
-        // Sent again: until it has been checked, GitHub still has the outcome of the one before.
-        if (pull.status === "review" && S.before && pull.message === S.before) pull.status = "checking";
+        // It waits for a review once the check has said so (its comment comes just after the label). Sent
+        // again: until then, GitHub still has the label and the comment of the one before.
+        if (pull.status === "review" && (!pull.message || pull.message === S.before)) pull.status = "checking";
         if (pull.status === "published") settle();
         // Decided: what still differs from the site can be sent (again).
         if (pull.state !== "open") S.sent = null;
