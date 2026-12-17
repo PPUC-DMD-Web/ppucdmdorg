@@ -13,7 +13,6 @@ color: "#ff3fa4"
 background: neon
 
 colorizations:
-  - { game: "TRON: Legacy", maker: Stern, year: 2011, rom: trn_174h, version: "2.03", updated: 2026-07-11, colors: SD/HD 65K colors, license: PPUC-CL-1.0-PDO, vpu: 18393-tron-legacy-stern-2011-sdhd-65k-colors }
   - game: Iron Man
     maker: Stern
     year: 2010
