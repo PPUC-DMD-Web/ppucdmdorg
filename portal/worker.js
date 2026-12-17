@@ -32,6 +32,7 @@
  *   GET  /api/pending                 the author's latest submission: its pull request and state
  *   POST /api/upload?name=&slug=&version=&game=   body: the file; a draft release with the file
  *   POST /api/submit                  { request, uploads: { name: base64 } }: the pull request
+ *   POST /api/withdraw                { number }: the author takes back a submission that waits for a review
  *   GET  /api/reviews                 reviewers only: the submissions that wait for a review
  *   POST /api/review                  reviewers only: { number, sha, action: "approve" | "deny", reason, delete_files }
  */
@@ -65,6 +66,7 @@ export default {
         if (url.pathname === "/api/pending" && request.method === "GET") return json(await pending(env, user), 200, cors);
         if (url.pathname === "/api/upload" && request.method === "POST") return json(await upload(request, env, url, user), 200, cors);
         if (url.pathname === "/api/submit" && request.method === "POST") return json(await submit(request, env, user), 200, cors);
+        if (url.pathname === "/api/withdraw" && request.method === "POST") return json(await withdraw(request, env, user), 200, cors);
         if (url.pathname === "/api/reviews" && request.method === "GET") return json(await reviews(env, user), 200, cors);
         if (url.pathname === "/api/review" && request.method === "POST") return json(await review(request, env, user), 200, cors);
       }
@@ -339,7 +341,8 @@ async function pending(env, user) {
   const state = pr.merged_at ? "merged" : pr.state;
   let status = "checking";
   if (state === "merged") status = "published";
-  else if (state === "closed") status = labels.includes("portal: refused") ? "refused" : labels.includes("portal: denied") ? "denied" : "closed";
+  else if (state === "closed") status = labels.includes("portal: refused") ? "refused" : labels.includes("portal: denied") ? "denied" :
+    labels.includes("portal: withdrawn") ? "withdrawn" : "closed";
   else if (labels.includes("portal: review")) status = "review";
   else if (labels.includes("portal: publishing")) status = "publishing";
   // The workflow's comment says what it did (or why it could not).
@@ -637,6 +640,23 @@ const strings = (v) => (Array.isArray(v) ? v : []).map(String);
 
 function waits(pr) {
   return pr.state === "open" && (pr.labels || []).some((l) => l.name === "portal: review");
+}
+
+// The author takes back their own submission while it waits.
+async function withdraw(request, env, user) {
+  const body = await request.json().catch(() => null);
+  const pr = await latestPull(env, user);
+  if (!body || !pr || pr.number !== body.number || !isSubmission(env, pr) || marker(pr.body, "login").toLowerCase() !== user.l.toLowerCase()) {
+    throw new UserError("This submission is not known (any more). Please reload the page.");
+  }
+  if (pr.state !== "open") throw new UserError("It no longer waits: it has been approved or closed already. Please reload the page.");
+  if (!waits(pr)) throw new UserError("Your submission is still being checked. Please try again in a minute.");
+  const repo = "/repos/" + env.REPO;
+  await gh(env, repo + "/issues/" + pr.number + "/labels", { method: "POST", body: JSON.stringify({ labels: ["portal: withdrawn"] }) });
+  // Closing it deletes the uploaded files and the branch (portal.yml). 422: merged a moment ago.
+  const closed = await gh(env, repo + "/pulls/" + pr.number, { method: "PATCH", body: JSON.stringify({ state: "closed" }), allow: [422] });
+  if (!closed.data || closed.data.merged_at) throw new UserError("It has just been approved, so it can no longer be withdrawn. Please reload the page.");
+  return { done: "withdrawn" };
 }
 
 async function reviews(env, user) {

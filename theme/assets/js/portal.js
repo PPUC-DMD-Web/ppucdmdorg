@@ -572,6 +572,9 @@
     if (S.uploads) hint.textContent = "Wait until the upload is done.";
     else if (bad) hint.textContent = bad;
     else if (!fresh && lines.length) hint.textContent = "These changes have been sent.";
+    else if (S.mode === "edit" && waiting() && fresh) {
+      hint.textContent = lines.length ? "Publish again to replace what you sent before." : "What you sent before still waits. To cancel it, click Withdraw above.";
+    }
     else if (S.mode === "edit") hint.textContent = "Goes live within a few minutes, after an automatic check.";
     else hint.textContent = "The PPUC/DMD team checks your first submission. After that, your changes go live within minutes.";
     var open = S.open && current();
@@ -655,8 +658,15 @@
   var panel = $('[data-panel="cols"]');
   var undoBtn = $("[data-undo-col]");
 
+  // Is the removal of this colorization part of what was sent and is not decided yet?
+  function removalSent(col) {
+    var p = S.pending;
+    return !!(p && p.pull && p.pull.state === "open" && p.request &&
+      [].concat(p.request.colorizations || []).some(function (c) { return c && c.remove && c.slug === col.slug; }));
+  }
+
   function colStatus(col) {
-    if (col.remove) return '<span class="portal-tag portal-tag--warn">Will be removed</span>';
+    if (col.remove) return '<span class="portal-tag portal-tag--warn">' + (removalSent(col) ? "Removal requested" : "Remove") + "</span>";
     if (col.isNew) return '<span class="portal-tag portal-tag--new">New</span>';
     if (colChange(col)) return '<span class="portal-tag">Changed</span>';
     return "";
@@ -701,8 +711,10 @@
       '<p class="muted">' + (col.isNew ? "New colorization" : esc([f.maker, f.year].filter(Boolean).join(" · "))) + " " + colStatus(col) + "</p></div></div>";
 
     if (col.remove) {
-      html += '<div class="portal-card"><p>This colorization will be removed from the site when your submission is approved.</p>' +
-        '<button type="button" class="btn btn--sm" data-act="unremove">Keep it</button></div></div>';
+      html += '<div class="portal-card"><p>' + (removalSent(col) ?
+        "You asked to remove this colorization. It stays on the site until the PPUC/DMD team approves that." :
+        "You have not sent this yet. Click <strong>Publish changes</strong> to ask for the removal: the PPUC/DMD team checks it first.") + "</p>" +
+        '<button type="button" class="btn btn--sm" data-act="unremove">' + (removalSent(col) ? "Cancel the removal" : "Undo") + "</button></div></div>";
       return html;
     }
 
@@ -904,7 +916,15 @@
     else if (act === "remove") {
       if (!confirm("Remove " + (col.cur.game || "this colorization") + " from the site? The PPUC/DMD team checks this first.")) return;
       col.remove = true;
-    } else if (act === "unremove") col.remove = false;
+    } else if (act === "unremove") {
+      col.remove = false;
+      // Sent already, and all there was in it: then it has to be taken back, or it would still be approved.
+      if (removalSent(col) && !hasChanges()) {
+        col.remove = true;
+        withdraw();
+        return;
+      }
+    }
     else if (act === "drop") {
       if (!confirm("Remove this new colorization?")) return;
       S.cols.splice(S.cols.indexOf(col), 1);
@@ -972,6 +992,7 @@
     if (S.home !== "editor") return;
     select(name);
     $$("[data-panel]").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== name; });
+    $(".edit-preview").hidden = name !== "profile";   // it shows the profile
     if (name === "cols") renderCols();
   }
   $$("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { tab(b.getAttribute("data-tab")); }); });
@@ -999,7 +1020,9 @@
       .then(function (res) {
         S.sending = false;
         S.sent = signature();
+        S.pending = { pull: { number: res.number, url: res.url, state: "open", status: "checking", updated: new Date().toISOString() }, request: req };
         status({ status: "checking", url: res.url });
+        redraw();
         refresh();
         poll(0);
       }, function (err) {
@@ -1008,6 +1031,38 @@
         if (err.message !== "signed out") status({ status: "error", message: err.message });
       });
   });
+
+  function waiting() { return !!(S.pending && S.pending.pull && S.pending.pull.status === "review"); }
+
+  // What the colorizations say about a removal depends on what was sent. An open form is left alone.
+  function redraw() {
+    var col = current();
+    if (!panel.hidden && (!col || col.remove)) renderCols();
+  }
+
+  // Take back what waits for a review: the site stays as it is, and the portal starts from the site again.
+  function withdraw() {
+    if (!S.pending || !S.pending.pull) return;
+    if (!confirm("Withdraw what you sent? The site stays as it is, and all changes you made here are dropped.")) return;
+    api("/api/withdraw", { method: "POST", body: JSON.stringify({ number: S.pending.pull.number }) }).then(function () {
+      var cols = !panel.hidden;
+      clearTimeout(S.poll);
+      S.pending = null;
+      if (S.mode === "edit") {
+        enter("edit", S.author);
+        if (cols) tab("cols");
+      } else {
+        S.profile = null;
+        choose();
+      }
+      status({ status: "withdrawn" });
+      if (S.reviewer) loadReviews(false);   // one less in the list
+    }, function (err) {
+      if (err.message === "signed out") return;
+      alert(err.message);
+      poll(0);
+    });
+  }
 
   // The state of the last submission, from the worker, until it is published or waits for a review.
   function poll(n) {
@@ -1018,6 +1073,8 @@
         var pull = p.pull;
         if (!pull) return poll(n + 1);
         status(pullStatus(pull));
+        redraw();
+        refresh();
         if ((pull.status === "checking" || pull.status === "publishing") && n < 120) poll(n + 1);
       }, function () { if (n < 120) poll(n + 1); });
     }, n < 6 ? 5000 : 10000);
@@ -1049,7 +1106,9 @@
       html = "Your changes have been published" + (st.when ? " (" + esc(moment(st.when)) + ")" : "") + ". Expect them to be visible within a minute.";
     }
     else if (st.status === "review") html = "Your changes wait for a review by the PPUC/DMD team" + (st.when ? " (sent " + esc(moment(st.when)) + ")" : "") +
-      ". You can keep changing things: sending again replaces what is waiting.";
+      ". You can keep changing things: sending again replaces what is waiting." +
+      ' <button type="button" class="portal-link" data-withdraw>Withdraw</button>';
+    else if (st.status === "withdrawn") { kind = "ok"; html = "You withdrew your submission. Nothing changed on the site."; }
     else if (st.status === "refused") { kind = "error"; html = "Your changes" + (st.when ? " (" + esc(moment(st.when)) + ")" : "") + " could not be published:<span class=\"portal-status-msg\">" + esc(plain(st.message)) + "</span>"; }
     else if (st.status === "denied") { kind = "error"; html = "Your changes" + (st.when ? " (" + esc(moment(st.when)) + ")" : "") + " were not approved:<span class=\"portal-status-msg\">" + esc(plain(st.message)) + "</span>"; }
     else if (st.status === "closed") html = "Your last submission was closed without being published.";
@@ -1065,6 +1124,7 @@
   }
 
   $("[data-status]").addEventListener("click", function (e) {
+    if (e.target.closest("[data-withdraw]")) { withdraw(); return; }
     if (!e.target.closest(".portal-status-close")) return;
     this.hidden = true;
     var id = this.getAttribute("data-notice");

@@ -45,6 +45,8 @@ reviewer needs no write access.
 - **Deny:** the worker writes the reason in the pull request, labels it `portal: denied` and closes it. The
   author sees the reason in the portal, and the files they uploaded are deleted.
 - A reviewer may approve what they sent themselves.
+- **Withdraw:** while it waits, the author can take a submission back in the portal. The worker labels it
+  `portal: withdrawn` and closes it.
 - When the site could not be built with a submission (`portal: broken`), it can only be denied there.
 
 ### Files

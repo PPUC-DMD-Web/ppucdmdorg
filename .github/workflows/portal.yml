@@ -120,6 +120,7 @@ jobs:
           label "portal: broken" B60205 "Author portal: the site could not be built with this submission"
           label "portal: refused" B60205 "Author portal: the submission could not be applied"
           label "portal: denied" B60205 "Author portal: a reviewer did not approve the submission"
+          label "portal: withdrawn" CCCCCC "Author portal: the author took the submission back"
           unlabel() { gh pr edit "$PR" --remove-label "$1" >/dev/null 2>&1 || true; }
 
           if [ "$STATUS" != "0" ]; then
@@ -175,6 +176,7 @@ jobs:
       BODY: ${{ github.event.pull_request.body }}
       MERGED: ${{ github.event.pull_request.merged }}
       BRANCH: ${{ github.head_ref }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -205,7 +207,10 @@ jobs:
               echo "Deleted $tag"
             fi
           done
-          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" >/dev/null 2>&1 || true
+          # Not when the author has already sent something new on it: that would close the new pull request.
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha 2>/dev/null)" = "$HEAD_SHA" ]; then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" >/dev/null 2>&1 || true
+          fi
 
   cleanup:
     if: github.event_name != 'pull_request'
