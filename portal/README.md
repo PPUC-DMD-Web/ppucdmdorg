@@ -21,8 +21,8 @@ GitHub keys.
                           · tools/portal_apply.py applies the change to data/serum/authors/<id>.yml
                           · builds the site to check it
                           · verified author: merges, and the site is deployed
-                          · anyone else: labelled "portal: review"; a reviewer adds "portal: approved"
-                            and .github/workflows/portal-approve.yml merges it
+                          · anyone else: labelled "portal: review"; a reviewer approves or denies it
+                            in the portal, and the worker merges or closes the pull request
 ```
 
 An author is **verified** when their file in `data/serum/authors/` has `github: <their login>`. A first
@@ -35,19 +35,17 @@ deleted when it is closed.
 
 ### Reviewing
 
-Reviewers need the **Triage** role on the repo, not Write: they can label and close pull requests, but not
-push or merge.
+Whoever has the **Triage** role or higher on the repo gets a **Submissions** area in the portal, with the
+submissions that wait. Give someone that role to make them a reviewer (Settings > Collaborators and teams),
+and take it away to stop them. Triage is enough: the worker merges with the rights of the GitHub App, so a
+reviewer needs no write access.
 
-- **Publish:** add the label `portal: approved` to a pull request that has the label `portal: review`. The
-  workflow builds the site with it and merges it. If that fails, it takes the label off again and says why
-  in a comment.
-- **Refuse:** close the pull request.
-
-If nothing happens, the pull request conflicts with a newer change on the site: the author has to send it
-again from the portal.
-
-Reload the page before approving: the label approves what the author sent last. It does nothing on a pull
-request that is not from the portal.
+- **Approve:** the worker merges the pull request, and the site is deployed. For a removed colorization the
+  reviewer can also have its uploaded file deleted; otherwise its release stays on GitHub.
+- **Deny:** the worker writes the reason in the pull request, labels it `portal: denied` and closes it. The
+  author sees the reason in the portal, and the files they uploaded are deleted.
+- A reviewer may approve what they sent themselves.
+- When the site could not be built with a submission (`portal: broken`), it can only be denied there.
 
 ### Files
 
@@ -57,7 +55,6 @@ request that is not from the portal.
 | `hooks/serum.py` | Writes `/serum/portal-data.json`, the data the portal page starts from |
 | `portal/worker.js` | The worker |
 | `.github/workflows/portal.yml` | Applies, checks and merges a submission |
-| `.github/workflows/portal-approve.yml` | Merges a submission a reviewer approved |
 | `tools/portal_apply.py` | Applies a submission, and decides if it needs a review |
 | `tools/serum_data.py` | Reads and writes the author files |
 
@@ -73,6 +70,9 @@ request that is not from the portal.
   `portal/request.json` and `portal/uploads/`, and merges only the exact commit it checked.
 - **Uploaded files:** a submission can only name draft releases the portal made for that same author. At
   most 10 uploads per author a day.
+- **Who may review** is asked of GitHub for every list, approval and denial, by account number. The worker
+  touches only pull requests the portal made, and merges only the commit the reviewer was shown: the
+  workflow's comment names the commit it checked, and a newer submission has to be looked at again.
 - **Texts** are escaped by every template, so a name or description can never become HTML or a script.
 - The GitHub App has no *Workflows* permission, and its key is kept only in Cloudflare and the repo
   secrets.

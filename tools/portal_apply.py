@@ -19,6 +19,7 @@ Run from the root of the repo: python tools/portal_apply.py --result result.json
 Exit status 0: applied (see `auto`); 2: the submission is refused (the summary says why).
 """
 import argparse
+import base64
 import io
 import json
 import os
@@ -253,7 +254,19 @@ class Apply:
         self.changes = []        # what changed, in words, for the summary
         self.review = []         # why it waits for a review (empty: it may go live at once)
         self.releases = []       # draft releases with uploaded files, published when it is merged
+        self.removed = []        # links to the files of removed colorizations
         self.written = set()     # author files to write
+
+    def removed_files(self):
+        """The releases (their tags) with the files of removed colorizations, which a reviewer may delete:
+        only files uploaded through the portal, and not one that another colorization still links to."""
+        used = {str(c.get("file") or "") for _, c in self.all_cols()}
+        tags = []
+        for link in self.removed:
+            m = re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/releases/download/(serum/[\w.-]+/[\w.-]+)/[^/]+", link)
+            if m and link not in used and m.group(1) not in tags:
+                tags.append(m.group(1))
+        return tags
 
     # -- who --
     def login(self):
@@ -492,6 +505,7 @@ class Apply:
                 self.written.add(owner)
                 self.changes.append("%s: removed" % c.get("game"))
                 self.review.append("%s: removing a colorization" % c.get("game"))
+                self.removed.append(str(c.get("file") or ""))
                 return
             is_new = False
         else:
@@ -682,6 +696,7 @@ class Apply:
             "changes": self.changes,
             "review": self.review,
             "releases": self.releases,
+            "removed_files": self.removed_files(),
         }
 
 
@@ -713,10 +728,10 @@ def summary_text(result, note=""):
         for r in result["review"]:
             lines.append("- %s" % md(r, login))
         lines.append("")
-        lines.append("To publish them, add the label `portal: approved`. To refuse them, close this pull request.")
+        lines.append("A reviewer approves or denies them in the author portal, under Submissions.")
         if result["kind"] in ("claim", "new"):
             lines.append("")
-            lines.append("Publishing also makes @%s a verified author: their later changes go live without a review."
+            lines.append("Approving them also makes @%s a verified author: their later changes go live without a review."
                          % result["login"])
     lines.append("")
     lines.append("What changes:")
@@ -726,6 +741,11 @@ def summary_text(result, note=""):
         lines.append("")
         lines.append("Note from the author:")
         lines.append("> " + md(note).replace("\n", "\n> "))
+    # For the Submissions area of the portal (portal/worker.js). Base64, so no text of the author can end it.
+    data = {k: result[k] for k in ("author", "name", "login", "kind", "changes", "review", "removed_files")}
+    lines.append("")
+    lines.append("<!-- portal-result: %s -->" % base64.b64encode(
+        json.dumps(data, default=str).encode("utf-8")).decode("ascii"))
     return "\n".join(lines) + "\n"
 
 

@@ -11,6 +11,9 @@
  *   changed fields, new pictures and a new file. The "Author portal" workflow checks and applies it
  *   (tools/portal_apply.py) and, for a verified author, publishes it at once. While a submission waits,
  *   the portal starts from it, and a new one replaces it.
+ * - Reviewers (the Triage role or higher on the repo; the worker asks GitHub) also get the Submissions area, where
+ *   they approve or deny the submissions that wait. Hiding it here is only for looks: the worker checks the
+ *   role again for everything it does.
  */
 (function () {
   "use strict";
@@ -43,6 +46,9 @@
     sending: false,
     sent: "",          // the submission last sent, to know if there is anything new
     poll: null,
+    reviewer: false,
+    reviews: null,     // the submissions that wait for a review
+    home: "choose",    // the view of the author's own part: choose or editor
   };
 
   // ---- Small helpers ----
@@ -80,6 +86,12 @@
   function site(path) { return SITE + String(path || "").replace(/^\/+/, ""); }
   function show(view) {
     $$("[data-view]").forEach(function (el) { el.hidden = el.getAttribute("data-view") !== view; });
+    if (view === "choose" || view === "editor") S.home = view;
+    var areas = $("[data-areas]");
+    areas.hidden = !S.reviewer || view === "signin" || view === "loading";
+    $$("[data-area]", areas).forEach(function (b) {
+      b.setAttribute("aria-pressed", String((b.getAttribute("data-area") === "reviews") === (view === "reviews")));
+    });
   }
   function vpuPath(v) {
     v = String(v || "").trim();
@@ -111,6 +123,8 @@
   function signOut(message) {
     try { sessionStorage.removeItem(KEY); } catch (e) { /* private mode */ }
     S.token = "";
+    S.reviewer = false;
+    S.reviews = null;
     clearTimeout(S.poll);
     var err = $("[data-signin-error]");
     err.hidden = !message;
@@ -1006,7 +1020,8 @@
 
   function plain(md) {
     // The workflow's comment, as plain text: no Markdown marks.
-    return String(md || "").replace(/\*\*/g, "").replace(/^> ?/gm, "").replace(/<!--[\s\S]*?-->/g, "").trim();
+    return String(md || "").replace(/\*\*/g, "").replace(/^> ?/gm, "").replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/\\([\\`*_\[\]<>!#|~])/g, "$1").trim();
   }
 
   function pullStatus(pull) {
@@ -1031,6 +1046,7 @@
     else if (st.status === "review") html = "Your changes wait for a review by the PPUC/DMD team" + (st.when ? " (sent " + esc(moment(st.when)) + ")" : "") +
       ". You can keep changing things: sending again replaces what is waiting.";
     else if (st.status === "refused") { kind = "error"; html = "Your changes" + (st.when ? " (" + esc(moment(st.when)) + ")" : "") + " could not be published:<span class=\"portal-status-msg\">" + esc(plain(st.message)) + "</span>"; }
+    else if (st.status === "denied") { kind = "error"; html = "Your changes" + (st.when ? " (" + esc(moment(st.when)) + ")" : "") + " were not approved:<span class=\"portal-status-msg\">" + esc(plain(st.message)) + "</span>"; }
     else if (st.status === "closed") html = "Your last submission was closed without being published.";
     else if (st.status === "error") { kind = "error"; html = esc(st.message); }
     box.className = "portal-status portal-status--" + kind;
@@ -1051,6 +1067,26 @@
   });
 
   // ---- Starting ----
+  // The news about the last submission, put in front of `before`: above the editor, or above the choice of a
+  // profile, where a new author comes back whose submission was not approved.
+  function lastNews(before) {
+    var box = $("[data-status]");
+    before.parentNode.insertBefore(box, before);
+    box.hidden = true;
+    var pull = S.pending && S.pending.pull;
+    if (!pull) return;
+    // A published change is news for an hour; a refusal says why, so it stays a day, and what a reviewer
+    // wrote (the author may not be around that day) two weeks.
+    var age = Date.now() - Date.parse(pull.updated);
+    if (pull.state === "open") {
+      status(pullStatus(pull));
+      if (pull.status === "checking" || pull.status === "publishing") poll(0);
+    } else if ((pull.status === "published" && age < 3600000) || (pull.status === "refused" && age < 86400000) ||
+        (pull.status === "denied" && age < 14 * 86400000)) {
+      status(pullStatus(pull));
+    }
+  }
+
   function enter(mode, author) {
     load(mode, author);
     fillProfile();
@@ -1058,17 +1094,7 @@
     show("editor");
     tab("profile");
     refresh();
-    var pull = S.pending && S.pending.pull;
-    if (pull) {
-      // A published change is news for an hour; a refusal says why, so it stays a day.
-      var age = Date.now() - Date.parse(pull.updated);
-      if (pull.state === "open") {
-        status(pullStatus(pull));
-        if (pull.status === "checking" || pull.status === "publishing") poll(0);
-      } else if ((pull.status === "published" && age < 3600000) || (pull.status === "refused" && age < 86400000)) {
-        status(pullStatus(pull));
-      }
-    }
+    lastNews($(".edit-layout"));
   }
 
   function choose() {
@@ -1080,6 +1106,7 @@
     }).join("");
     $$("[data-login]").forEach(function (el) { el.textContent = S.login; });
     show("choose");
+    lastNews($("[data-view=\"choose\"] .portal-hello"));
   }
   $("[data-claim]").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -1092,6 +1119,192 @@
 
   window.addEventListener("beforeunload", function (e) {
     if (S.profile && hasChanges() && signature() !== S.sent && S.token) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  // ---- Reviews ----
+  var KINDS = { "new": "New author", claim: "Claims a profile", edit: "Verified author" };
+  var reviewList = $("[data-reviews]");
+
+  function loadReviews(open) {
+    if (open) {
+      show("reviews");
+      reviewList.innerHTML = '<p class="portal-loading"><span class="portal-spinner" aria-hidden="true"></span> Loading\u2026</p>';
+    }
+    return api("/api/reviews").then(function (res) {
+      S.reviews = res;
+      res.reviews.forEach(function (r) { r.reason = ""; });
+      renderReviews();
+    }, function (err) {
+      if (err.message === "signed out") return;
+      S.reviews = null;
+      countReviews();
+      reviewList.innerHTML = '<p class="portal-status portal-status--error">' + esc(err.message) + "</p>";
+    });
+  }
+
+  function countReviews() {
+    var n = S.reviews ? S.reviews.more + S.reviews.reviews.filter(function (r) { return !r.done; }).length : 0;
+    $("[data-reviews-count]").textContent = n ? "(" + n + ")" : "";
+  }
+
+  // One value of a submission, in words. Everything here was typed by someone else: always through esc().
+  function words(key, v) {
+    if (v == null || v === "") return "";
+    if (key === "avatar") return v.upload ? "a new picture" : v.image ? "a picture" : v.keep ? "as it is" : String(v.preset || v);
+    if (key === "background") return v.image ? "a picture" : String(v.preset || v);
+    if (key === "release_notes") {
+      return (Array.isArray(v) ? v : []).map(function (n) {
+        return "Version " + (n.version || "-") + ": " + [].concat(n.changes || []).join("; ");
+      }).join("\n");
+    }
+    if (key === "authors" || key === "donate_to") {
+      return [].concat(v).map(function (id) { return (S.authors[id] && S.authors[id].name) || id; }).join(", ");
+    }
+    if (Array.isArray(v)) return v.join(", ");
+    return typeof v === "object" ? JSON.stringify(v) : String(v);
+  }
+
+  function rows(keys, now, before) {
+    return keys.filter(function (k) { return Object.prototype.hasOwnProperty.call(now, k); }).map(function (k) {
+      var a = before ? words(k, before[k]) : "", b = words(k, now[k]);
+      if (a === b) return "";
+      return "<dt>" + esc(LABELS[k]) + "</dt><dd>" + (a ? '<del>' + esc(a) + "</del> " : "") +
+        (b ? "<ins>" + esc(b) + "</ins>" : '<span class="muted">(empty)</span>') + "</dd>";
+    }).join("");
+  }
+
+  function detailsHtml(r) {
+    var req = r.request;
+    if (!req) return "";
+    var html = "";
+    var known = r.kind !== "new" && S.authors[r.author] ? normProfile(S.authors[r.author]) : null;
+    var prof = rows(PROFILE_KEYS, req.profile || {}, known);
+    if (prof) html += "<h4>Profile</h4><dl>" + prof + "</dl>";
+    [].concat(req.colorizations || []).forEach(function (c) {
+      if (!c || typeof c !== "object" || c.remove) return;   // "What changes" says all there is to a removal
+      var entry = c.slug ? S.data.colorizations.filter(function (x) { return x.slug === c.slug; })[0] : null;
+      var f = c.fields || {};
+      var name = f.game || (entry && entry.fields.game) || c.slug || "A colorization";
+      var body = rows(COL_KEYS, f, entry ? normCol(entry.fields, entry.owner) : null);
+      if (c.file_upload) body += "<dt>file</dt><dd><ins>" + esc(c.file_upload.asset || "a new file") + (c.file_upload.size ? " (" + bytes(Number(c.file_upload.size)) + ")" : "") + "</ins></dd>";
+      if (c.backglass_upload) body += "<dt>backglass</dt><dd><ins>a new picture</ins></dd>";
+      if (c.shots) body += "<dt>screenshots</dt><dd><ins>" + [].concat(c.shots.add || []).length + " new</ins>, " + [].concat(c.shots.keep || []).length + " kept</dd>";
+      html += "<h4>" + esc(name) + (entry ? "" : " <span class=\"portal-tag portal-tag--new\">New</span>") + "</h4>" +
+        (body ? "<dl>" + body + "</dl>" : "");
+    });
+    return html;
+  }
+
+  function reviewHtml(r) {
+    var head = '<div class="portal-review-head"><div class="portal-col-text"><strong>' + esc(r.name || "@" + r.login) + "</strong>" +
+      '<span class="muted"><a href="https://github.com/' + encodeURIComponent(r.login) + '" target="_blank" rel="noopener">@' + esc(r.login) + "</a>, sent " +
+      esc(moment((r.request && r.request.submitted) || r.created)) + "</span></div>" +
+      (r.kind ? '<span class="portal-badge' + (r.kind === "edit" ? " portal-badge--ok" : "") + '">' + esc(KINDS[r.kind] || r.kind) + "</span>" : "") + "</div>";
+    var open = '<article class="portal-card portal-review" data-review="' + Number(r.number) + '">' + head;
+    if (r.done) return open + '<p class="portal-review-done">' + esc(r.done) + "</p></article>";
+    if (!r.ready) return open + '<p class="muted"><span class="portal-spinner" aria-hidden="true"></span> Still being checked. Refresh in a minute or two.</p></article>';
+    var list = function (title, items) {
+      return items.length ? '<p class="label">' + title + '</p><ul class="portal-changes">' + items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "";
+    };
+    var html = open + list("Why it waits", r.review) + list("What changes", r.changes);
+    if (r.request && r.request.note) html += '<p class="label">Note from the author</p><p class="portal-review-note">' + esc(r.request.note) + "</p>";
+    var more = detailsHtml(r);
+    if (more) html += '<details class="portal-note portal-note--old portal-review-more"' + (r.kind === "new" ? " open" : "") + "><summary><strong>All details</strong></summary>" + more + "</details>";
+    html += '<p class="portal-review-link"><a href="' + esc(r.url) + '/files" target="_blank" rel="noopener">See the exact changes and the pictures on GitHub</a></p>';
+    if (r.kind === "new" || r.kind === "claim") {
+      html += '<p class="portal-review-tip">Check that @' + esc(r.login) + " really is this person. Approving links the GitHub account to the profile, and most of their later changes go live without a review.</p>";
+    }
+    if (r.removed.length && !r.broken) {
+      html += '<label class="portal-review-check"><input type="checkbox" data-delete-files' + (r.deleteFiles ? " checked" : "") + (r.busy ? " disabled" : "") +
+        "> <span>Also permanently delete the .cROMc file. If you leave this off, the colorization is removed from the site, but its file can still be downloaded from GitHub.</span></label>";
+    }
+    if (r.error) html += '<p class="portal-warn" role="alert">' + esc(r.error) + "</p>";
+    if (r.broken) html += '<p class="portal-warn">The site could not be built with this change, so it cannot be approved. Deny it, or ask a maintainer to look at it on GitHub.</p>';
+    if (r.denying) {
+      html += '<label class="field"><span class="label">Why not? <small>(the author sees this, and it is public on GitHub)</small></span>' +
+        '<textarea rows="3" maxlength="1000" data-reason' + (r.busy ? " disabled" : "") + ">" + esc(r.reason) + "</textarea></label>" +
+        '<div class="portal-review-foot"><button class="btn btn--sm" type="button" data-do="deny"' + (r.busy ? " disabled" : "") + ">" + (r.busy ? "Denying\u2026" : "Deny it") + "</button>" +
+        '<button class="btn btn--sm btn--ghost" type="button" data-do="cancel"' + (r.busy ? " disabled" : "") + ">Cancel</button></div>";
+    } else {
+      html += '<div class="portal-review-foot"><button class="btn btn--sm btn--primary" type="button" data-do="approve"' + (r.busy || r.broken ? " disabled" : "") + ">" + (r.busy ? "Approving\u2026" : "Approve") + "</button>" +
+        '<button class="btn btn--sm btn--ghost" type="button" data-do="ask"' + (r.busy ? " disabled" : "") + ">Deny</button></div>";
+    }
+    return html + "</article>";
+  }
+
+  function renderReviews() {
+    countReviews();
+    var res = S.reviews;
+    reviewList.innerHTML = (res.reviews.map(reviewHtml).join("") || '<p class="portal-card portal-card--center">Nothing waits for a review.</p>') +
+      (res.more ? '<p class="muted">' + Number(res.more) + " more: they show up here when these are done.</p>" : "");
+  }
+
+  function reviewOf(el) {
+    var box = el.closest("[data-review]"), n = box && Number(box.getAttribute("data-review"));
+    return (S.reviews && S.reviews.reviews.filter(function (r) { return r.number === n; })[0]) || null;
+  }
+
+  // Only this one is drawn again: what is open or being typed in another stays as it is.
+  function renderReview(r) {
+    var box = $('[data-review="' + r.number + '"]', reviewList);
+    if (!box) return;
+    var more = $("details", box), wasOpen = more && more.open;
+    box.outerHTML = reviewHtml(r);
+    more = $('[data-review="' + r.number + '"] details', reviewList);
+    if (more) more.open = !!wasOpen;
+    countReviews();
+  }
+
+  function sendReview(r, action) {
+    r.busy = true;
+    r.error = "";
+    renderReview(r);
+    api("/api/review", { method: "POST", body: JSON.stringify({
+      number: r.number, sha: r.sha, action: action, reason: r.reason, delete_files: action === "approve" && !!r.deleteFiles,
+    }) }).then(function (res) {
+      r.busy = false;
+      r.done = action === "deny" ? "Denied. The author sees your reason in the portal." :
+        "Approved. The site is updated within a few minutes." +
+        (res.files_left ? " The .cROMc file could not be deleted: a maintainer can delete it under Releases on GitHub." : "");
+      renderReview(r);
+    }, function (err) {
+      if (err.message === "signed out") return;
+      r.busy = false;
+      r.error = err.message;
+      renderReview(r);
+    });
+  }
+
+  reviewList.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-do]"), r = btn && reviewOf(btn);
+    if (!r || r.busy) return;
+    var act = btn.getAttribute("data-do");
+    if (act === "ask" || act === "cancel") {
+      r.denying = act === "ask";
+      r.error = "";
+      renderReview(r);
+      var box = $('[data-review="' + r.number + '"] [data-reason]', reviewList);
+      if (box) box.focus();
+    } else if (act === "deny") {
+      if (!text(r.reason)) { r.error = "Say why, so the author knows what to do."; renderReview(r); return; }
+      sendReview(r, "deny");
+    } else if (act === "approve") {
+      if (!confirm("Approve this and publish it on the site?" + (r.deleteFiles ? "\n\nThe .cROMc file is permanently deleted too. This cannot be undone." : ""))) return;
+      sendReview(r, "approve");
+    }
+  });
+  reviewList.addEventListener("input", function (e) {
+    var r = reviewOf(e.target);
+    if (!r) return;
+    if (e.target.matches("[data-reason]")) r.reason = e.target.value;
+    else if (e.target.matches("[data-delete-files]")) r.deleteFiles = e.target.checked;
+  });
+  $("[data-reviews-refresh]").addEventListener("click", function () { loadReviews(true); });
+  $$("[data-area]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (b.getAttribute("data-area") === "reviews") loadReviews(true);
+      else show(S.home);
+    });
   });
 
   function start() {
@@ -1110,13 +1323,19 @@
       S.data = res[0];
       S.data.authors.forEach(function (a) { S.authors[a.id] = a; });
       S.login = res[1].login;
+      S.reviewer = !!res[1].reviewer;
       S.pending = res[2];
       var mine = S.data.authors.filter(function (a) { return String(a.github || "").toLowerCase() === S.login.toLowerCase(); })[0];
       var req = S.pending && S.pending.pull && S.pending.pull.state === "open" ? S.pending.request : null;
       if (mine) enter("edit", mine.id);
       else if (req && req.kind === "claim" && S.authors[req.author]) enter("claim", req.author);
       else if (req && req.kind === "new") enter("new", "");
-      else choose();
+      else {
+        choose();
+        // A reviewer who is no author comes for the reviews.
+        if (S.reviewer) { loadReviews(true); return; }
+      }
+      if (S.reviewer) loadReviews(false);
     }, function (err) {
       if (err.message === "signed out") return;
       signOut("The portal could not be reached: " + err.message);

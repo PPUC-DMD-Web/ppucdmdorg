@@ -19,6 +19,12 @@
 
   <p class="portal-loading" data-view="loading" hidden><span class="portal-spinner" aria-hidden="true"></span> Loading&hellip;</p>
 
+  {#- For reviewers only (the worker says who is one): between their own profile and the Submissions area. #}
+  <div class="portal-tabs portal-areas" role="group" aria-label="Part of the portal" data-areas hidden>
+    <button type="button" aria-pressed="true" data-area="mine">My profile</button>
+    <button type="button" aria-pressed="false" data-area="reviews">Submissions <span class="portal-count" data-reviews-count></span></button>
+  </div>
+
   {#- Signed out. #}
   <section class="portal-signin" data-view="signin" hidden>
     <div class="portal-card portal-card--center">
@@ -55,6 +61,22 @@
       </div>
     </div>
     <p class="portal-signout-line"><button class="portal-link" type="button" data-signout>Sign out</button></p>
+  </section>
+
+  {#- What waits for a review. portal.js fills the list from the worker, which checks the reviewer's role again
+      for every approval and denial. #}
+  <section data-view="reviews" hidden>
+    <div class="portal-cols-head">
+      <div>
+        <h2 class="portal-hello">Submissions</h2>
+        <p class="muted">New authors, claimed profiles and removed colorizations. Signed in as @<span data-login></span>.</p>
+      </div>
+      <div class="portal-review-tools">
+        <button class="btn btn--sm" type="button" data-reviews-refresh>Refresh</button>
+        <button class="btn btn--sm btn--ghost" type="button" data-signout>Sign out</button>
+      </div>
+    </div>
+    <div class="portal-reviews" data-reviews aria-live="polite"></div>
   </section>
 
   {#- The editor. #}

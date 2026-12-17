@@ -11,10 +11,13 @@
  *   opens a pull request. The "Author portal" workflow (.github/workflows/portal.yml) checks and applies
  *   it (tools/portal_apply.py) and, for a verified author, merges it.
  *
- * It decides nothing about who may change what: that is up to the workflow, which knows the data.
+ * - lets a reviewer (anyone with the Triage role or higher on the repo) approve or deny the submissions that
+ *   wait for a review, in the Submissions area of the portal.
+ *
+ * It decides nothing about what an author may change: that is up to the workflow, which knows the data.
  *
  * Settings (Worker > Settings > Variables and secrets):
- *   REPO                    the site's repo, e.g. PastorL69/ppucdmdorg
+ *   REPO                    the site's repo, e.g. PPUC-DMD-Web/ppucdmdorg
  *   ALLOWED_ORIGINS         where the portal may run, e.g. https://ppucdmd.org,http://127.0.0.1:8000
  *   GITHUB_APP_ID           the App's ID
  *   GITHUB_CLIENT_ID        the App's client ID
@@ -25,10 +28,12 @@
  * Routes:
  *   GET  /login?return=<portal url>   to GitHub to sign in; back to the portal with #portal=<session>
  *   GET  /callback                    GitHub comes back here
- *   GET  /api/me                      { login, id }
+ *   GET  /api/me                      { login, id, reviewer }
  *   GET  /api/pending                 the author's latest submission: its pull request and state
  *   POST /api/upload?name=&slug=&version=&game=   body: the file; a draft release with the file
  *   POST /api/submit                  { request, uploads: { name: base64 } }: the pull request
+ *   GET  /api/reviews                 reviewers only: the submissions that wait for a review
+ *   POST /api/review                  reviewers only: { number, sha, action: "approve" | "deny", reason, delete_files }
  */
 
 const UA = "ppucdmd-portal";
@@ -40,6 +45,8 @@ const MAX_REQUEST = 400 * 1024;         // request.json
 const FILE_TYPES = /\.cromc$/i;
 const MAX_UPLOADS_A_DAY = 10;           // files one author may upload in 24 hours
 const SUBMIT_PAUSE = 10 * 1000;         // between two submissions of one author
+const MAX_REVIEWS = 15;                 // submissions shown at once: each takes 2 requests to GitHub (Cloudflare allows 50)
+const MAX_REASON = 1000;                // why a submission is denied
 
 export default {
   async fetch(request, env) {
@@ -54,10 +61,12 @@ export default {
         if (!cors["Access-Control-Allow-Origin"]) return json({ error: "Not allowed from this site." }, 403);
         const user = await session(request, env);
         if (!user) return json({ error: "Please sign in again." }, 401, cors);
-        if (url.pathname === "/api/me" && request.method === "GET") return json({ login: user.l, id: user.i }, 200, cors);
+        if (url.pathname === "/api/me" && request.method === "GET") return json(await me(env, user), 200, cors);
         if (url.pathname === "/api/pending" && request.method === "GET") return json(await pending(env, user), 200, cors);
         if (url.pathname === "/api/upload" && request.method === "POST") return json(await upload(request, env, url, user), 200, cors);
         if (url.pathname === "/api/submit" && request.method === "POST") return json(await submit(request, env, user), 200, cors);
+        if (url.pathname === "/api/reviews" && request.method === "GET") return json(await reviews(env, user), 200, cors);
+        if (url.pathname === "/api/review" && request.method === "POST") return json(await review(request, env, user), 200, cors);
       }
       return json({ error: "Not found." }, 404, cors);
     } catch (e) {
@@ -330,7 +339,7 @@ async function pending(env, user) {
   const state = pr.merged_at ? "merged" : pr.state;
   let status = "checking";
   if (state === "merged") status = "published";
-  else if (state === "closed") status = labels.includes("portal: refused") ? "refused" : "closed";
+  else if (state === "closed") status = labels.includes("portal: refused") ? "refused" : labels.includes("portal: denied") ? "denied" : "closed";
   else if (labels.includes("portal: review")) status = "review";
   else if (labels.includes("portal: publishing")) status = "publishing";
   // The workflow's comment says what it did (or why it could not).
@@ -339,6 +348,7 @@ async function pending(env, user) {
     const { data: comments } = await gh(env, "/repos/" + env.REPO + "/issues/" + pr.number + "/comments?per_page=20");
     const mine = (comments || []).filter((c) => c.performed_via_github_app || /\[bot\]$/.test((c.user && c.user.login) || ""));
     if (mine.length) message = mine[mine.length - 1].body;
+    if (status === "denied") message = message.split("\n\n").slice(1).join("\n\n");   // only the reason
   }
   // While it is open, the submission itself: the portal shows it, and a new one starts from it.
   let request = null;
@@ -570,4 +580,177 @@ async function submit(request, env, user) {
     pr = (await gh(env, repo + "/pulls", { method: "POST", body: JSON.stringify({ title, body: prBody, head: branch, base: "main" }) })).data;
   }
   return { number: pr.number, url: pr.html_url };
+}
+
+// ---- Reviews: for those with the Triage role or higher on the repo ----
+
+const ROLES = ["triage", "write", "maintain", "admin"];
+
+// The role of the signed-in account on the repo, now: "" for everyone who is not a reviewer. Asked of GitHub
+// every time, so a reviewer who is taken off the team can do nothing more.
+async function reviewRole(env, user) {
+  const { data } = await gh(env, "/repos/" + env.REPO + "/collaborators/" + encodeURIComponent(user.l) + "/permission", { allow: [404] });
+  // The account number too: a GitHub name that was given up can be taken by someone else.
+  if (!data || !data.user || data.user.id !== user.i) return "";
+  const can = data.user.permissions || {};
+  if (ROLES.includes(data.role_name)) return data.role_name;
+  // A role the organization made itself has its own name.
+  return can.admin ? "admin" : can.maintain ? "maintain" : can.push ? "write" : can.triage ? "triage" : "";
+}
+
+async function me(env, user) {
+  let role = "";
+  try {
+    role = await reviewRole(env, user);
+  } catch (e) {
+    console.log(e && e.stack || String(e));   // the author's own part of the portal works without it
+  }
+  return { login: user.l, id: user.i, reviewer: !!role };
+}
+
+async function needReviewer(env, user) {
+  const role = await reviewRole(env, user);
+  if (!role) throw new UserError("Your GitHub account is not a reviewer of this site (any more).");
+}
+
+// Only pull requests the portal itself made: never any other one of the repo.
+function isSubmission(env, pr) {
+  const login = marker(pr.body, "login");
+  return pr.base.ref === "main" && !!login && pr.head.ref === "portal/" + login.toLowerCase() &&
+    !!pr.head.repo && pr.head.repo.full_name.toLowerCase() === env.REPO.toLowerCase() &&
+    !!pr.user && pr.user.type === "Bot";
+}
+
+// What the workflow says about the commit it made of a submission (tools/portal_apply.py): what changes, why
+// it waits, the files of removed colorizations. Null while that commit is not there yet, or when the author
+// has sent something newer: what a reviewer sees always belongs to the commit they approve.
+async function applied(env, pr) {
+  const { data } = await gh(env, "/repos/" + env.REPO + "/issues/" + pr.number + "/comments?per_page=100");
+  const ours = (data || []).filter((c) => c.performed_via_github_app && String(c.performed_via_github_app.id) === String(env.GITHUB_APP_ID) &&
+    marker(c.body, "applied") === pr.head.sha);
+  const result = ours.length ? marker(ours[ours.length - 1].body, "result") : "";
+  if (!result) return null;
+  return JSON.parse(new TextDecoder().decode(unb64url(result.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""))));
+}
+
+const strings = (v) => (Array.isArray(v) ? v : []).map(String);
+
+function waits(pr) {
+  return pr.state === "open" && (pr.labels || []).some((l) => l.name === "portal: review");
+}
+
+async function reviews(env, user) {
+  await needReviewer(env, user);
+  const { data } = await gh(env, "/repos/" + env.REPO + "/pulls?state=open&base=main&sort=created&direction=asc&per_page=100");
+  const all = (data || []).filter((pr) => isSubmission(env, pr) && waits(pr));
+  const list = await Promise.all(all.slice(0, MAX_REVIEWS).map(async (pr) => {
+    const commit = marker(pr.body, "commit");
+    const [result, file] = await Promise.all([
+      applied(env, pr),
+      /^[0-9a-f]{40}$/.test(commit)
+        ? gh(env, "/repos/" + env.REPO + "/contents/portal/request.json?ref=" + commit, { allow: [404] }) : { data: null },
+    ]);
+    const item = {
+      number: pr.number, url: pr.html_url, sha: pr.head.sha, login: marker(pr.body, "login"), created: pr.created_at,
+      ready: !!result,
+    };
+    if (!result) return item;
+    let request = null;
+    if (file.data && file.data.content) request = JSON.parse(new TextDecoder().decode(unb64url(file.data.content.replace(/\s/g, "").replace(/\+/g, "-").replace(/\//g, "_"))));
+    return {
+      ...item,
+      kind: String(result.kind || ""), author: String(result.author || ""), name: String(result.name || ""),
+      changes: strings(result.changes), review: strings(result.review), removed: strings(result.removed_files),
+      broken: (pr.labels || []).some((l) => l.name === "portal: broken"),
+      request: request && { profile: request.profile, colorizations: request.colorizations, note: request.note, submitted: request.submitted },
+    };
+  }));
+  return { reviews: list, more: Math.max(0, all.length - MAX_REVIEWS) };
+}
+
+// A submission only changes the data and the pictures. The workflow sees to that already; this is the last
+// look before it goes live.
+async function onlyData(env, number) {
+  for (let page = 1; page <= 4; page++) {
+    const { data } = await gh(env, "/repos/" + env.REPO + "/pulls/" + number + "/files?per_page=100&page=" + page);
+    for (const f of data) {
+      for (const name of [f.filename, f.previous_filename]) {
+        if (name && !/^(data\/[^/]+\.yml|data\/serum\/authors\/[^/]+\.yml|theme\/assets\/img\/.+\.(webp|png|jpe?g))$/.test(name)) return false;
+      }
+    }
+    if (data.length < 100) return true;
+  }
+  return false;
+}
+
+// The release with the file of a colorization that was removed: only one the portal made itself.
+async function deleteFile(env, tag) {
+  if (!/^serum\/[\w.-]+\/[\w.-]+$/.test(tag)) return false;
+  const repo = "/repos/" + env.REPO;
+  const { data: rel } = await gh(env, repo + "/releases/tags/" + tag, { allow: [404] });
+  if (!rel) return true;   // already gone
+  if (rel.tag_name !== tag || !String(rel.body).startsWith("Serum colorization file, uploaded through the author portal by @")) return false;
+  await gh(env, repo + "/releases/" + rel.id, { method: "DELETE", allow: [404] });
+  await gh(env, repo + "/git/refs/tags/" + tag, { method: "DELETE", allow: [404, 422] });
+  return true;
+}
+
+async function review(request, env, user) {
+  await needReviewer(env, user);
+  const body = await request.json().catch(() => null);
+  const number = body && body.number;
+  if (!body || !Number.isInteger(number) || number <= 0 || !/^[0-9a-f]{40}$/.test(String(body.sha)) || !["approve", "deny"].includes(body.action)) {
+    throw new UserError("The review is not readable.");
+  }
+  const repo = "/repos/" + env.REPO;
+  const { data: pr } = await gh(env, repo + "/pulls/" + number, { allow: [404] });
+  if (!pr || !isSubmission(env, pr)) throw new UserError("This is not a submission of the author portal.");
+  if (!waits(pr)) throw new UserError("This submission no longer waits for a review.");
+  const result = pr.head.sha === body.sha ? await applied(env, pr) : null;
+  if (!result) throw new UserError("The author has sent something newer. Refresh the list and look at that first.");
+
+  if (body.action === "deny") {
+    const reason = String(body.reason || "").replace(/\r\n?/g, "\n").trim().slice(0, MAX_REASON);
+    if (!reason) throw new UserError("Say why, so the author knows what to do.");
+    // Plain text on GitHub: no Markdown, HTML or @mentions.
+    const text = reason.replace(/([\\`*_[\]<>!#|~])/g, "\\$1").replace(/@/g, "@\u200b");
+    await gh(env, repo + "/issues/" + number + "/comments", {
+      method: "POST",
+      body: JSON.stringify({ body: "**Not approved**, reviewed by " + user.l + ":\n\n" + text }),
+    });
+    await gh(env, repo + "/issues/" + number + "/labels", { method: "POST", body: JSON.stringify({ labels: ["portal: denied"] }) });
+    // Closing it deletes the uploaded files and the branch (portal.yml).
+    await gh(env, repo + "/pulls/" + number, { method: "PATCH", body: JSON.stringify({ state: "closed" }) });
+    return { done: "denied" };
+  }
+
+  if ((pr.labels || []).some((l) => l.name === "portal: broken")) throw new UserError("The site could not be built with this change, so it cannot be approved here.");
+  if (!(await onlyData(env, number))) throw new UserError("This changes more than the data and the pictures, so it cannot be approved here.");
+  // `sha`: GitHub merges only the commit that was reviewed, never something sent since.
+  const merged = await gh(env, repo + "/pulls/" + number + "/merge", {
+    method: "PUT",
+    body: JSON.stringify({
+      sha: pr.head.sha,
+      merge_method: "squash",
+      commit_title: pr.title,
+      commit_message: "Merged by the author portal: approved by " + user.l + ".",
+    }),
+    allow: [405, 409, 422],
+  });
+  if (!merged.data || !merged.data.merged) {
+    throw new UserError("It could not be merged. Try again in a minute. If that does not help, it conflicts with a newer change on the site: deny it, and ask the author to send it again.");
+  }
+  // It is live from here on: a file that stays behind is only worth a warning.
+  let left = 0;
+  if (body.delete_files === true) {
+    for (const tag of strings(result.removed_files).slice(0, 10)) {
+      try {
+        if (!(await deleteFile(env, tag))) left++;
+      } catch (e) {
+        left++;
+        console.log(e && e.stack || String(e));
+      }
+    }
+  }
+  return { done: "approved", files_left: left };
 }
