@@ -307,7 +307,38 @@
     var req = S.pending && S.pending.pull && S.pending.pull.state === "open" ? S.pending.request : null;
     if (req && req.kind === mode && (req.author || "") === S.author) applyRequest(req);
     S.open = null;
+    S.done = false;
     S.sent = signature();
+    S.snap = snapshot();
+  }
+
+  // What is sent, to compare with once it is published.
+  function snapshot() {
+    return {
+      profile: copy(S.profile.cur),
+      cols: S.cols.map(function (c) {
+        return { col: c, cur: copy(c.cur), remove: c.remove, file: c.file, glass: c.glassUpload, shots: shotNames(c) };
+      }),
+    };
+  }
+
+  // It has been published: from now on, a change is what differs from that.
+  function settle() {
+    var snap = S.snap;
+    S.snap = null;
+    if (!snap) return;
+    if (S.mode !== "edit") { S.done = true; return; }
+    S.profile.orig = snap.profile;
+    snap.cols.forEach(function (x) {
+      var col = x.col;
+      if (x.remove) { col.remove = col.gone = true; return; }
+      // Its address, or the names of its new screenshots, are only known after loading the page again.
+      if (col.isNew || x.shots.some(function (n) { return n.charAt(0) === "+" && col.shotsOrig.indexOf(n) < 0; })) { col.done = true; return; }
+      col.orig = x.cur;
+      if (x.file && col.file === x.file) { col.existingFile = text(x.file.url) || col.existingFile; col.file = null; }
+      if (x.glass && col.glassUpload === x.glass) { col.glass = x.glass.url || col.glass; col.glassUpload = null; }
+      col.shotsOrig = x.shots;
+    });
   }
 
   function applyRequest(req) {
@@ -448,7 +479,7 @@
   function shotNames(col) { return col.shots.map(function (s) { return s.upload ? "+" + s.upload.name : s.name; }); }
 
   function colChange(col) {
-    if (col.gone || (col.isNew && col.remove)) return null;
+    if (col.gone || col.done || (col.isNew && col.remove)) return null;
     if (col.remove) return { slug: col.slug, remove: true };
     var fields = {}, any = false;
     var cur = denorm(col.cur);
@@ -489,6 +520,7 @@
   function summary() {
     var lines = [];
     var p = S.profile;
+    if (S.done) return lines;
     if (S.mode === "new") lines.push("New author profile: " + (p.cur.name || "(no name yet)"));
     else {
       var keys = PROFILE_KEYS.filter(function (k) { return !same(p.orig[k], p.cur[k]); });
@@ -522,6 +554,7 @@
   function signature() { return JSON.stringify(buildRequest()); }
 
   function hasChanges() {
+    if (S.done) return false;
     var req = buildRequest();
     return S.mode !== "edit" || Object.keys(req.profile).length > 0 || req.colorizations.length > 0;
   }
@@ -584,7 +617,8 @@
     btn.disabled = !ready;
     btn.textContent = S.sending ? "Sending…" : S.mode === "edit" ? "Publish changes" : "Send for review";
     var hint = $("[data-publish-hint]");
-    if (S.uploads) hint.textContent = "Wait until the upload is done.";
+    if (S.done) hint.textContent = "Your profile has been published. Reload this page in a minute to change more.";
+    else if (S.uploads) hint.textContent = "Wait until the upload is done.";
     else if (bad) hint.textContent = bad;
     else if (!fresh && lines.length) hint.textContent = "These changes have been sent.";
     else if (S.mode === "edit" && waiting() && fresh) {
@@ -700,6 +734,7 @@
 
   function colStatus(col) {
     if (col.remove) return '<span class="portal-tag portal-tag--warn">' + removal(col).tag + "</span>";
+    if (col.done) return '<span class="portal-tag">Published</span>';
     if (col.isNew) return '<span class="portal-tag portal-tag--new">New</span>';
     if (colChange(col)) return '<span class="portal-tag">Changed</span>';
     return "";
@@ -747,6 +782,11 @@
       var r = removal(col);
       html += '<div class="portal-card"><p>' + r.text + "</p>" +
         (r.button ? '<button type="button" class="btn btn--sm" data-act="unremove">' + r.button + "</button>" : "") + "</div></div>";
+      return html;
+    }
+
+    if (col.done) {
+      html += '<div class="portal-card"><p>This has been published. Reload this page in a minute to change more.</p></div></div>';
       return html;
     }
 
@@ -1041,6 +1081,7 @@
       if (col.glassUpload && !col.glassUpload.pending) uploads.push(col.glassUpload);
       col.shots.forEach(function (s) { if (s.upload && !s.upload.pending) uploads.push(s.upload); });
     });
+    var snap = snapshot();
     S.sending = true;
     redraw();
     refresh();
@@ -1053,6 +1094,10 @@
       .then(function (res) {
         S.sending = false;
         S.sent = JSON.stringify(req);   // not signature(): something may have been changed while it was sent
+        S.snap = snap;
+        // What the last check said, when this replaces a submission that waits: see poll().
+        var prev = S.pending && S.pending.pull;
+        S.before = prev && prev.number === res.number ? prev.message || S.before : "";
         S.pending = { pull: { number: res.number, url: res.url, state: "open", status: "checking", updated: new Date().toISOString() }, request: req };
         status({ status: "checking", url: res.url });
         redraw();
@@ -1071,7 +1116,7 @@
   // What the colorizations say about a removal depends on what was sent. An open form is left alone.
   function redraw() {
     var col = current();
-    if (!panel.hidden && (!col || col.remove)) renderCols();
+    if (!panel.hidden && (!col || col.remove || col.done)) renderCols();
   }
 
   // Take back what waits for a review: the site stays as it is, and the portal starts from the site again.
@@ -1079,6 +1124,8 @@
     if (!S.pending || !S.pending.pull) return;
     if (!confirm("Withdraw what you sent? The site stays as it is, and all changes you made here are dropped.")) return;
     api("/api/withdraw", { method: "POST", body: JSON.stringify({ number: S.pending.pull.number }) }).then(function () {
+      return siteData().catch(function () { /* then with what is here */ });   // something may have been published since
+    }).then(function () {
       var cols = !panel.hidden;
       clearTimeout(S.poll);
       S.pending = null;
@@ -1103,16 +1150,17 @@
     clearTimeout(S.poll);
     S.poll = setTimeout(function () {
       api("/api/pending").then(function (p) {
+        // GitHub may not list what was just sent yet.
+        if (p.pull && S.pending && S.pending.pull && p.pull.number < S.pending.pull.number) return poll(n + 1);
         S.cols.forEach(function (c) { if (c.remove && removalSent(c)) c.asked = true; });   // before it is decided
         S.pending = p;
         var pull = p.pull;
         if (!pull) return poll(n + 1);
-        if (pull.status === "published") {
-          // Removed for good: no longer a change, or the next submission would ask for it again.
-          var unchanged = signature() === S.sent;
-          S.cols.forEach(function (c) { if (c.remove && c.asked) c.gone = true; });
-          if (unchanged) S.sent = signature();
-        }
+        // Sent again: until it has been checked, GitHub still has the outcome of the one before.
+        if (pull.status === "review" && S.before && pull.message === S.before) pull.status = "checking";
+        if (pull.status === "published") settle();
+        // Decided: what still differs from the site can be sent (again).
+        if (pull.state !== "open") S.sent = null;
         status(pullStatus(pull));
         redraw();
         refresh();
@@ -1120,6 +1168,11 @@
       }, function () { if (n < 120) poll(n + 1); });
     }, n < 6 ? 5000 : 10000);
   }
+
+  // Back on this page while something waits: it may have been decided.
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && S.token && S.profile && waiting() && !S.sending) poll(0);
+  });
 
   function plain(md) {
     // The workflow's comment, as plain text: no Markdown marks.
@@ -1408,6 +1461,15 @@
   });
   $("[data-reviews-refresh]").addEventListener("click", function () { loadReviews(true); });
 
+  // The profiles and colorizations, as they are on the site now.
+  function siteData() {
+    return fetch(root.getAttribute("data-data"), { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+      S.data = d;
+      S.authors = {};
+      d.authors.forEach(function (a) { S.authors[a.id] = a; });
+    });
+  }
+
   function start() {
     var m = location.hash.match(/[#&]portal=([^&]+)/);
     if (m) {
@@ -1419,10 +1481,7 @@
     }
     if (!S.token) { show("signin"); return; }
     show("loading");
-    var data = fetch(root.getAttribute("data-data"), { cache: "no-cache" }).then(function (r) { return r.json(); });
-    Promise.all([data, api("/api/me"), api("/api/pending")]).then(function (res) {
-      S.data = res[0];
-      S.data.authors.forEach(function (a) { S.authors[a.id] = a; });
+    Promise.all([siteData(), api("/api/me"), api("/api/pending")]).then(function (res) {
       S.login = res[1].login;
       S.reviewer = !!res[1].reviewer;
       S.pending = res[2];
