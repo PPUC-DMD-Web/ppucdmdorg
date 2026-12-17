@@ -1,0 +1,30 @@
+{
+  "kind": "edit",
+  "author": "pastor",
+  "profile": {},
+  "colorizations": [
+    {
+      "slug": "ac-dc",
+      "fields": {
+        "authors": [
+          "pastor",
+          "kraken"
+        ]
+      }
+    },
+    {
+      "slug": "ghostbusters",
+      "remove": true
+    },
+    {
+      "slug": "iron-man",
+      "fields": {
+        "description": "Portal test 3, will be put back."
+      }
+    }
+  ],
+  "version": 1,
+  "login": "PastorL69",
+  "github_id": 142336369,
+  "submitted": "2026-12-17T22:13:54.064Z"
+}
