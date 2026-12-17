@@ -448,7 +448,7 @@
   function shotNames(col) { return col.shots.map(function (s) { return s.upload ? "+" + s.upload.name : s.name; }); }
 
   function colChange(col) {
-    if (col.isNew && col.remove) return null;
+    if (col.gone || (col.isNew && col.remove)) return null;
     if (col.remove) return { slug: col.slug, remove: true };
     var fields = {}, any = false;
     var cur = denorm(col.cur);
@@ -597,7 +597,7 @@
     // Once the changes are sent, they can no longer be undone here.
     undoBtn.hidden = !(open && !open.isNew && !open.remove && colChange(open) && fresh && !S.sending);
     if (open && open.orig) undoBtn.textContent = "Undo my changes to " + (open.orig.game || "this colorization");
-    $("[data-cols-count]").textContent = "(" + S.cols.filter(function (c) { return !c.isNew || !c.remove; }).length + ")";
+    $("[data-cols-count]").textContent = "(" + S.cols.filter(function (c) { return !c.gone && (!c.isNew || !c.remove); }).length + ")";
   }
 
   // ---- The profile form ----
@@ -681,8 +681,25 @@
       [].concat(p.request.colorizations || []).some(function (c) { return c && c.remove && c.slug === col.slug; }));
   }
 
+  // How far a removal is: its tag, what the colorization says, and the button to take it back (none while
+  // it is on its way, or approved: then it can't be).
+  function removal(col) {
+    var st = S.pending && S.pending.pull && S.pending.pull.status;
+    if (col.gone) return { tag: "Removed", text: "This colorization has been removed. The site is updated within a few minutes." };
+    if (S.sending) return { tag: "Remove", text: "Sending your request…" };
+    if (removalSent(col)) {
+      if (st === "publishing") return { tag: "Removal approved", text: "The PPUC/DMD team approved this. The colorization is being removed from the site." };
+      if (st !== "review") return { tag: "Removal requested", text: "Your request has been sent and is being checked. In about a minute you can still cancel it here." };
+      return { tag: "Removal requested", button: "Cancel the removal",
+        text: "You asked to remove this colorization. It stays on the site until the PPUC/DMD team approves that." };
+    }
+    if (col.asked) return { tag: "Not removed", text: "Your request did not go through, so this colorization stays on the site.", button: "OK" };
+    return { tag: "Remove", button: "Undo",
+      text: "You have not sent this yet. Click <strong>Publish changes</strong> to ask for the removal: the PPUC/DMD team checks it first." };
+  }
+
   function colStatus(col) {
-    if (col.remove) return '<span class="portal-tag portal-tag--warn">' + (removalSent(col) ? "Removal requested" : "Remove") + "</span>";
+    if (col.remove) return '<span class="portal-tag portal-tag--warn">' + removal(col).tag + "</span>";
     if (col.isNew) return '<span class="portal-tag portal-tag--new">New</span>';
     if (colChange(col)) return '<span class="portal-tag">Changed</span>';
     return "";
@@ -727,10 +744,9 @@
       '<p class="muted">' + (col.isNew ? "New colorization" : esc([f.maker, f.year].filter(Boolean).join(" · "))) + " " + colStatus(col) + "</p></div></div>";
 
     if (col.remove) {
-      html += '<div class="portal-card"><p>' + (removalSent(col) ?
-        "You asked to remove this colorization. It stays on the site until the PPUC/DMD team approves that." :
-        "You have not sent this yet. Click <strong>Publish changes</strong> to ask for the removal: the PPUC/DMD team checks it first.") + "</p>" +
-        '<button type="button" class="btn btn--sm" data-act="unremove">' + (removalSent(col) ? "Cancel the removal" : "Undo") + "</button></div></div>";
+      var r = removal(col);
+      html += '<div class="portal-card"><p>' + r.text + "</p>" +
+        (r.button ? '<button type="button" class="btn btn--sm" data-act="unremove">' + r.button + "</button>" : "") + "</div></div>";
       return html;
     }
 
@@ -933,7 +949,7 @@
       if (!confirm("Remove " + (col.cur.game || "this colorization") + " from the site? The PPUC/DMD team checks this first.")) return;
       col.remove = true;
     } else if (act === "unremove") {
-      col.remove = false;
+      col.remove = col.asked = false;
       // Sent already, and all there was in it: then it has to be taken back, or it would still be approved.
       if (removalSent(col) && !hasChanges()) {
         col.remove = true;
@@ -1026,6 +1042,7 @@
       col.shots.forEach(function (s) { if (s.upload && !s.upload.pending) uploads.push(s.upload); });
     });
     S.sending = true;
+    redraw();
     refresh();
     Promise.all(uploads.map(function (u) { return base64(u.blob).then(function (b) { return [u.name, b]; }); }))
       .then(function (pairs) {
@@ -1035,7 +1052,7 @@
       })
       .then(function (res) {
         S.sending = false;
-        S.sent = signature();
+        S.sent = JSON.stringify(req);   // not signature(): something may have been changed while it was sent
         S.pending = { pull: { number: res.number, url: res.url, state: "open", status: "checking", updated: new Date().toISOString() }, request: req };
         status({ status: "checking", url: res.url });
         redraw();
@@ -1043,6 +1060,7 @@
         poll(0);
       }, function (err) {
         S.sending = false;
+        redraw();
         refresh();
         if (err.message !== "signed out") status({ status: "error", message: err.message });
       });
@@ -1085,9 +1103,16 @@
     clearTimeout(S.poll);
     S.poll = setTimeout(function () {
       api("/api/pending").then(function (p) {
+        S.cols.forEach(function (c) { if (c.remove && removalSent(c)) c.asked = true; });   // before it is decided
         S.pending = p;
         var pull = p.pull;
         if (!pull) return poll(n + 1);
+        if (pull.status === "published") {
+          // Removed for good: no longer a change, or the next submission would ask for it again.
+          var unchanged = signature() === S.sent;
+          S.cols.forEach(function (c) { if (c.remove && c.asked) c.gone = true; });
+          if (unchanged) S.sent = signature();
+        }
         status(pullStatus(pull));
         redraw();
         refresh();
