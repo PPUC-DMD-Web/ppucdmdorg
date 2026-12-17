@@ -1373,6 +1373,7 @@
         "Approved. The site is updated within a few minutes." +
         (res.files_left ? " The .cROMc file could not be deleted: a maintainer can delete it under Releases on GitHub." : "");
       renderReview(r);
+      if (S.profile && S.pending && S.pending.pull && S.pending.pull.number === r.number) poll(0);   // their own
     }, function (err) {
       if (err.message === "signed out") return;
       r.busy = false;
