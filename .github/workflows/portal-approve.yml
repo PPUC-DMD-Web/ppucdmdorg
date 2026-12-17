@@ -7,11 +7,12 @@ name: Author portal approval
 # Only for pull requests of the author portal (portal.yml), and only once portal.yml has applied the
 # submission and labelled it "portal: review". Any other pull request is left alone.
 #
-# pull_request_target: the version of this file on main is used, never the one of the pull request. The
-# site is built in a job of its own, which never sees the app's key.
+# Not pull_request_target: GitHub blocks it on public repos by default, and the portal's branches are in
+# this repo, so pull_request has the app's key too. It does not run while the pull request conflicts with
+# main. The site is built in a job of its own, which never sees the app's key.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [labeled]
 
 permissions:

@@ -43,6 +43,9 @@ push or merge.
   in a comment.
 - **Refuse:** close the pull request.
 
+If nothing happens, the pull request conflicts with a newer change on the site: the author has to send it
+again from the portal.
+
 Reload the page before approving: the label approves what the author sent last. It does nothing on a pull
 request that is not from the portal.
 
