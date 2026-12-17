@@ -546,7 +546,7 @@ async function submit(request, env, user) {
   const who = (req.profile && req.profile.name) || req.author || user.l;
   const { data: commit } = await gh(env, repo + "/git/commits", {
     method: "POST",
-    body: JSON.stringify({ message: "Author portal: submission by @" + user.l, tree: tree.sha, parents: [ref.object.sha] }),
+    body: JSON.stringify({ message: "Author portal: submission by " + user.l, tree: tree.sha, parents: [ref.object.sha] }),
   });
   const moved = await gh(env, repo + "/git/refs/heads/" + branch, {
     method: "PATCH",
@@ -561,11 +561,13 @@ async function submit(request, env, user) {
   const releases = new Set((open ? marker(open.body, "releases") : "").split(",").map((s) => s.trim()).filter((s) => /^\d+$/.test(s)));
   for (const c of cols) if (c && c.file_upload && Number.isInteger(c.file_upload.release_id)) releases.add(String(c.file_upload.release_id));
 
-  // Texts from the page: plain text in the pull request, and no @mentions that would notify people.
+  // Texts from the page: plain text in the pull request, and no @mentions that would notify people: not
+  // even the author, or GitHub e-mails them about every submission.
+  const nobody = (login) => "@\u200b" + login;
   const plain = (s, max) => String(s).replace(/[\r\n<>]/g, " ").replace(/@/g, "@\u200b").slice(0, max);
   const lines = (Array.isArray(body.summary) ? body.summary : []).slice(0, 40).map((s) => "- " + plain(s, 200));
   const prBody = [
-    "A submission through the author portal by @" + user.l + (req.kind === "edit" ? "" : " (" + (req.kind === "claim" ? "claims a profile" : "new author") + ")") + ".",
+    "A submission through the author portal by " + nobody(user.l) + (req.kind === "edit" ? "" : " (" + (req.kind === "claim" ? "claims a profile" : "new author") + ")") + ".",
     "",
     lines.length ? "What the portal says changes:\n" + lines.join("\n") : "",
     "",
@@ -575,7 +577,7 @@ async function submit(request, env, user) {
     "<!-- portal-commit: " + commit.sha + " -->",
     "<!-- portal-releases: " + [...releases].join(",") + " -->",
   ].join("\n");
-  const title = "Author portal: " + plain(who, 60) + " (@" + user.l + ")";
+  const title = "Author portal: " + plain(who, 60) + " (" + nobody(user.l) + ")";
   let pr;
   if (open) {
     pr = (await gh(env, repo + "/pulls/" + open.number, { method: "PATCH", body: JSON.stringify({ title, body: prBody }) })).data;

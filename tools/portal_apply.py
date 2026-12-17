@@ -698,15 +698,10 @@ class Apply:
 
 
 def md(s, login=""):
-    """Text for the pull request comment, as plain text: no Markdown, HTML or @mentions (except of the
-    author who sent it). Texts come from the submission."""
-    def plain(part):
-        part = re.sub(r"([\\`*_\[\]<>!#|~])", r"\\\1", part)
-        return part.replace("@", "@\u200b")
-    s = str(s)
-    if not login:
-        return plain(s)
-    return ("@" + login).join(plain(p) for p in s.split("@" + login))
+    """Text for the pull request comment, as plain text: no Markdown, HTML or @mentions, not even of the
+    author who sent it (GitHub would e-mail them about every submission). Texts come from the submission."""
+    s = re.sub(r"([\\`*_\[\]<>!#|~])", r"\\\1", str(s))
+    return s.replace("@", "@\u200b")
 
 
 def summary_text(result, note=""):
@@ -717,7 +712,7 @@ def summary_text(result, note=""):
         lines.append("")
         lines.append("Nothing was changed on the site. Fix it in the author portal and send it again.")
         return "\n".join(lines) + "\n"
-    who = "%s (@%s)" % (md(result["name"]), login)
+    who = "%s (%s)" % (md(result["name"]), md("@" + login))
     if result["auto"]:
         lines.append("Changes by %s, a verified author: they go live as soon as the site has been built." % who)
     else:
@@ -728,8 +723,8 @@ def summary_text(result, note=""):
         lines.append("A reviewer approves or denies them in the author portal, under Author submissions.")
         if result["kind"] in ("claim", "new"):
             lines.append("")
-            lines.append("Approving them also makes @%s a verified author: their later changes go live without a review."
-                         % result["login"])
+            lines.append("Approving them also makes %s a verified author: their later changes go live without a review."
+                         % md("@" + login))
     lines.append("")
     lines.append("What changes:")
     for c in result["changes"]:
