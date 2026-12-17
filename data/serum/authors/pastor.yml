@@ -23,6 +23,6 @@ colorizations:
     colors: SD/HD 65K colors
     license: PPUC-CL-1.0-PDO
     vpu: 23217-iron-man-stern-2010-sdhd-65k-colors
-    description: Portal test 3, will be put back.
+    description: Portal test 4, will be put back.
   - { game: Ghostbusters, maker: Stern, year: 2016, rom: spagb_100, version: "1.06", updated: 2026-01-15, colors: SD 65K colors, license: PPUC-CL-1.0-PDO, vpu: 25738-ghostbusters-stern-2016-sd-65k-colors }
   - { game: AC/DC, maker: Stern, year: 2012, rom: acd_170h, version: "1.01", updated: 2026-01-15, colors: SD 65K colors, license: PPUC-CL-1.0-PDO, vpu: 17697-acdc-stern-2012-sd-65k-colors }
