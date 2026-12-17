@@ -305,11 +305,6 @@ class Apply:
             "donate": lambda v: url(v, "Donation link"),
         }
         new = {k: check(p[k]) for k, check in checks.items() if k in p}
-        if "license" in p:
-            lic = text(p.get("license"), "License", 40)
-            if lic and lic not in self.licenses:
-                raise Refused("License: pick one of the licenses")
-            new["license"] = lic
         for k, v in new.items():
             if v:
                 entry[k] = v
@@ -387,6 +382,8 @@ class Apply:
             if not 1930 <= year <= 2100:
                 raise Refused("%s: Year: give a year like 1993" % c["game"])
             simple["year"] = year
+        if is_new and not text(f.get("license"), "License", 40):
+            raise Refused("%s: License: pick a license" % c["game"])
         if "license" in f:
             lic = text(f.get("license"), "License", 40)
             if lic and lic not in self.licenses:

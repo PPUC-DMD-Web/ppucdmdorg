@@ -19,10 +19,20 @@
 
   <p class="portal-loading" data-view="loading" hidden><span class="portal-spinner" aria-hidden="true"></span> Loading&hellip;</p>
 
-  {#- For reviewers only (the worker says who is one): between their own profile and the Submissions area. #}
-  <div class="portal-tabs portal-areas" role="group" aria-label="Part of the portal" data-areas hidden>
-    <button type="button" aria-pressed="true" data-area="mine">My profile</button>
-    <button type="button" aria-pressed="false" data-area="reviews">Submissions <span class="portal-count" data-reviews-count></span></button>
+  {#- Signed in: who it is, and the tabs. Submissions is for reviewers only (the worker says who is one). #}
+  <div class="portal-bar" data-bar hidden>
+    <span class="dmd-avatar dmd-avatar--md" data-bar-avatar></span>
+    <div class="portal-who">
+      <strong data-bar-name></strong>
+      <span class="muted">Signed in as @<span data-login></span></span>
+    </div>
+    <span class="portal-badge" data-bar-badge></span>
+    <button class="btn btn--sm btn--ghost" type="button" data-signout>Sign out</button>
+  </div>
+  <div class="portal-tabs" role="tablist" data-tabs hidden>
+    <button type="button" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="true" data-tab="profile">Profile</button>
+    <button type="button" role="tab" id="tab-cols" aria-controls="panel-cols" aria-selected="false" data-tab="cols">Colorizations <span class="portal-count" data-cols-count></span></button>
+    <button type="button" role="tab" id="tab-reviews" aria-controls="panel-reviews" aria-selected="false" data-tab="reviews" hidden>Submissions <span class="portal-count" data-reviews-count></span></button>
   </div>
 
   {#- Signed out. #}
@@ -65,41 +75,20 @@
 
   {#- What waits for a review. portal.js fills the list from the worker, which checks the reviewer's role again
       for every approval and denial. #}
-  <section data-view="reviews" hidden>
+  <section id="panel-reviews" role="tabpanel" aria-labelledby="tab-reviews" data-view="reviews" hidden>
     <div class="portal-cols-head">
-      <div>
-        <h2 class="portal-hello">Submissions</h2>
-        <p class="muted">New authors, claimed profiles and removed colorizations. Signed in as @<span data-login></span>.</p>
-      </div>
-      <div class="portal-review-tools">
-        <button class="btn btn--sm" type="button" data-reviews-refresh>Refresh</button>
-        <button class="btn btn--sm btn--ghost" type="button" data-signout>Sign out</button>
-      </div>
+      <p class="muted">New authors, claimed profiles and removed colorizations.</p>
+      <button class="btn btn--sm" type="button" data-reviews-refresh>Refresh</button>
     </div>
     <div class="portal-reviews" data-reviews aria-live="polite"></div>
   </section>
 
   {#- The editor. #}
   <section data-view="editor" hidden>
-    <div class="portal-bar">
-      <span class="dmd-avatar dmd-avatar--md" data-bar-avatar></span>
-      <div class="portal-who">
-        <strong data-bar-name></strong>
-        <span class="muted">Signed in as @<span data-login></span></span>
-      </div>
-      <span class="portal-badge" data-bar-badge></span>
-      <button class="btn btn--sm btn--ghost" type="button" data-signout>Sign out</button>
-    </div>
-
     <div class="portal-status" data-status role="status" aria-live="polite" hidden></div>
 
     <div class="edit-layout">
       <div class="portal-main">
-        <div class="portal-tabs" role="tablist">
-          <button type="button" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="true" data-tab="profile">Profile</button>
-          <button type="button" role="tab" id="tab-cols" aria-controls="panel-cols" aria-selected="false" data-tab="cols">Colorizations <span class="portal-count" data-cols-count></span></button>
-        </div>
-
         <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" data-panel="profile">
           <form class="edit-form" autocomplete="off" data-profile-form>
             <fieldset>
@@ -180,14 +169,6 @@
               <label class="field">
                 <span class="label">VPUniverse profile</span>
                 <input name="vpu" placeholder="https://vpuniverse.com/profile/...">
-              </label>
-            </fieldset>
-
-            <fieldset>
-              <legend>Your colorizations</legend>
-              <label class="field">
-                <span class="label">License <small>(for your colorizations that do not set their own)</small></span>
-                <select name="license" data-license-select></select>
               </label>
             </fieldset>
           </form>

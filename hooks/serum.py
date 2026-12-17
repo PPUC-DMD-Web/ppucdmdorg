@@ -389,7 +389,7 @@ def load(config):
         if d not in variants:
             _fail("default_displays: unknown display %r (use %s)" % (d, ", ".join(variants)))
 
-    # Licenses: a colorization's own `license:`, else its main author's, else `default_license`. An id from
+    # Licenses: a colorization's own `license:`, else `default_license`. An id from
     # `licenses:` gets its name, explanation and link; anything else is shown as plain text.
     licenses = {str(k): v or {} for k, v in (data.get("licenses") or {}).items()}
 
@@ -417,7 +417,7 @@ def load(config):
                 _fail("%s: unknown author %r" % (c["game"], aid))
         c["updated"] = _iso(c.get("updated"))
         c["updated_text"] = _long_date(c["updated"])
-        c["license"] = license_of(c.get("license") or by_id[ids[0]].get("license") or data.get("default_license"))
+        c["license"] = license_of(c.get("license") or data.get("default_license"))
         c["version"] = str(c.get("version") or "")
         c["rom"] = str(c.get("rom") or "")
         c["year"] = c.get("year") or ""

@@ -8,13 +8,12 @@ github: PastorL69
 github_id: 142336369
 website: https://janspinballmods.com
 donate: https://ko-fi.com/pastorlul
-license: PPUC-CL-1.0-PDO
 avatar: { image: assets/img/authors/pastor.webp }
 color: "#ff3fa4"
 background: neon
 
 colorizations:
-  - { game: "TRON: Legacy", maker: Stern, year: 2011, rom: trn_174h, version: "2.03", updated: 2026-07-11, colors: SD/HD 65K colors, vpu: 18393-tron-legacy-stern-2011-sdhd-65k-colors }
-  - { game: Iron Man, maker: Stern, year: 2010, rom: im_185ve, version: "1.04", updated: 2026-01-15, colors: SD/HD 65K colors, vpu: 23217-iron-man-stern-2010-sdhd-65k-colors }
-  - { game: Ghostbusters, maker: Stern, year: 2016, rom: spagb_100, version: "1.06", updated: 2026-01-15, colors: SD 65K colors, vpu: 25738-ghostbusters-stern-2016-sd-65k-colors }
-  - { game: AC/DC, maker: Stern, year: 2012, rom: acd_170h, version: "1.01", updated: 2026-01-15, colors: SD 65K colors, vpu: 17697-acdc-stern-2012-sd-65k-colors }
+  - { game: "TRON: Legacy", maker: Stern, year: 2011, rom: trn_174h, version: "2.03", updated: 2026-07-11, colors: SD/HD 65K colors, license: PPUC-CL-1.0-PDO, vpu: 18393-tron-legacy-stern-2011-sdhd-65k-colors }
+  - { game: Iron Man, maker: Stern, year: 2010, rom: im_185ve, version: "1.04", updated: 2026-01-15, colors: SD/HD 65K colors, license: PPUC-CL-1.0-PDO, vpu: 23217-iron-man-stern-2010-sdhd-65k-colors }
+  - { game: Ghostbusters, maker: Stern, year: 2016, rom: spagb_100, version: "1.06", updated: 2026-01-15, colors: SD 65K colors, license: PPUC-CL-1.0-PDO, vpu: 25738-ghostbusters-stern-2016-sd-65k-colors }
+  - { game: AC/DC, maker: Stern, year: 2012, rom: acd_170h, version: "1.01", updated: 2026-01-15, colors: SD 65K colors, license: PPUC-CL-1.0-PDO, vpu: 17697-acdc-stern-2012-sd-65k-colors }

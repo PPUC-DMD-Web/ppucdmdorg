@@ -87,11 +87,17 @@
   function show(view) {
     $$("[data-view]").forEach(function (el) { el.hidden = el.getAttribute("data-view") !== view; });
     if (view === "choose" || view === "editor") S.home = view;
-    var areas = $("[data-areas]");
-    areas.hidden = !S.reviewer || view === "signin" || view === "loading";
-    $$("[data-area]", areas).forEach(function (b) {
-      b.setAttribute("aria-pressed", String((b.getAttribute("data-area") === "reviews") === (view === "reviews")));
-    });
+    // Who is signed in, and the tabs. Without a profile (yet) the only other tab is Submissions, for a reviewer.
+    $("[data-bar]").hidden = view !== "editor" && view !== "reviews";
+    $("[data-tabs]").hidden = view !== "editor" && !(S.reviewer && (view === "reviews" || view === "choose"));
+    $('[data-tab="cols"]').hidden = S.home !== "editor";
+    $('[data-tab="reviews"]').hidden = !S.reviewer;
+    $("[data-bar-avatar]").hidden = $("[data-bar-badge]").hidden = !S.profile;
+    if (!S.profile) $("[data-bar-name]").textContent = "Reviewer";
+    if (view !== "editor") select(view === "reviews" ? "reviews" : "profile");
+  }
+  function select(name) {
+    $$("[data-tab]").forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === name)); });
   }
   function vpuPath(v) {
     v = String(v || "").trim();
@@ -221,7 +227,6 @@
       vpu: vpuPath(a.vpu),
       website: text(a.website),
       donate: text(a.donate),
-      license: text(a.license),
       color: String(a.color || CONFIG_COLORS()[0]).toLowerCase(),
       background: bg && typeof bg === "object" ? { image: bg.image } : { preset: bg || "hex" },
       avatar: av && typeof av === "object" ? { image: av.image } : { preset: av || "initials" },
@@ -257,7 +262,7 @@
   }
   var COL_KEYS = ["game", "maker", "year", "rom", "version", "colors", "license", "vpu", "video", "displays",
     "authors", "donate_to", "released_by", "highlight", "description", "release_notes"];
-  var PROFILE_KEYS = ["name", "aka", "bio", "vpu", "website", "donate", "license", "color", "background", "avatar"];
+  var PROFILE_KEYS = ["name", "aka", "bio", "vpu", "website", "donate", "color", "background", "avatar"];
   var LABELS = {
     game: "game", maker: "manufacturer", year: "year", rom: "ROM", version: "version", colors: "tag",
     license: "license", vpu: "VPUniverse link", video: "video", displays: "displays", authors: "authors",
@@ -382,6 +387,7 @@
   function colProblem(col) {
     if (col.remove) return "";
     if (!text(col.cur.game)) return col.isNew ? "Fill in the game of your new colorization." : "Every colorization needs a game name.";
+    if (col.isNew && !col.cur.license) return "Pick a license for " + text(col.cur.game) + ".";
     return versionProblem(col);
   }
 
@@ -586,12 +592,6 @@
     form.elements.donate.value = c.donate;
     form.elements.website.value = c.website;
     form.elements.vpu.value = c.vpu ? CONFIG.vpuProfile + c.vpu + "/" : "";
-    var lic = $("[data-license-select]");
-    lic.innerHTML = '<option value="">No license: personal use only, unless a colorization says otherwise</option>' +
-      S.data.licenses.filter(function (l) { return l.id !== S.data.default_license; }).map(function (l) {
-        return '<option value="' + esc(l.id) + '">' + esc(l.name) + "</option>";
-      }).join("");
-    lic.value = c.license || "";
     radio("avatar", c.avatar.preset || "picture");
     radio("background", c.background.preset || "");
     $("[data-bg-picture]").hidden = !c.background.image;
@@ -617,7 +617,6 @@
     c.donate = text(form.elements.donate.value);
     c.website = text(form.elements.website.value);
     c.vpu = vpuPath(form.elements.vpu.value);
-    c.license = form.elements.license.value;
     var col = radio("color");
     c.color = (col === "custom" ? form.elements.custom_color.value : col || c.color).toLowerCase();
     var bg = radio("background");
@@ -717,10 +716,13 @@
       "</div></fieldset>";
 
     // The release.
-    var lic = '<label class="field"><span class="label">License</span><select data-f="license"><option value="">' +
-      esc(S.profile.cur.license ? "Like your profile (" + licName(S.profile.cur.license) + ")" : "Like your profile (personal use only)") + "</option>" +
-      S.data.licenses.map(function (l) { return '<option value="' + esc(l.id) + '"' + (f.license === l.id ? " selected" : "") + ">" + esc(l.name) + "</option>"; }).join("") +
-      "</select></label>";
+    // A new colorization needs a license. An older one can be without: it then has the default one.
+    var none = col.isNew ? "Pick a license" : col.orig.license ? "" : licName(S.data.default_license);
+    var lic = '<label class="field"><span class="label">License</span><select data-f="license"' + (col.isNew ? " required" : "") + ">" +
+      (none ? '<option value="">' + esc(none) + "</option>" : "") +
+      S.data.licenses.filter(function (l) { return col.isNew || col.orig.license || l.id !== S.data.default_license; }).map(function (l) {
+        return '<option value="' + esc(l.id) + '"' + (f.license === l.id ? " selected" : "") + ">" + esc(l.name) + "</option>";
+      }).join("") + "</select></label>";
     var displays = '<div class="field"><span class="label">Runs on</span><div class="portal-chips">' +
       S.data.displays.map(function (d) {
         return '<label class="portal-chip"><input type="checkbox" data-f="displays" value="' + esc(d.id) + '"' +
@@ -965,7 +967,10 @@
 
   // ---- Tabs ----
   function tab(name) {
-    $$("[data-tab]").forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === name)); });
+    if (name === "reviews") { loadReviews(true); return; }
+    show(S.home);
+    if (S.home !== "editor") return;
+    select(name);
     $$("[data-panel]").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== name; });
     if (name === "cols") renderCols();
   }
@@ -1300,12 +1305,6 @@
     else if (e.target.matches("[data-delete-files]")) r.deleteFiles = e.target.checked;
   });
   $("[data-reviews-refresh]").addEventListener("click", function () { loadReviews(true); });
-  $$("[data-area]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      if (b.getAttribute("data-area") === "reviews") loadReviews(true);
-      else show(S.home);
-    });
-  });
 
   function start() {
     var m = location.hash.match(/[#&]portal=([^&]+)/);

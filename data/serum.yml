@@ -29,8 +29,6 @@
 #   signs       true when the author signs their .cROMc files with a PPUC certificate
 #   website     a website of their own
 #   donate      a donation link (PayPal, Ko-fi, Buy Me a Coffee, ...)
-#   license     the license of their colorizations, an id from `licenses:` below (a colorization can
-#               set its own)
 #   bio         a few sentences about the author
 #   avatar      one of the dot-matrix icons: ball, flipper, star, heart, skull, ghost, rocket, bolt,
 #               crown, alien, or "initials" (the default); or a picture: { image: assets/img/authors/x.webp }
@@ -47,8 +45,8 @@
 #   version, updated    the latest version and when it came out (YYYY-MM-DD); the version can be a text
 #                       instead, like "Not yet released"
 #   colors              optional: 64 colors, 65K colors, HD, B&W DMD, ...
-#   license             optional: an id from `licenses:` below (or plain text); without it, the
-#                       license of the main author, or else `default_license`
+#   license             an id from `licenses:` below (or plain text); without it, `default_license`. The
+#                       author portal asks for it with every new colorization
 #   vpu                 the file on VPUniverse, the part after vpuniverse.com/files/file/
 #   file                the download, once it is hosted: a GitHub release asset of this repo (the author
 #                       portal uploads it there), or a file on ppucdmd.org
