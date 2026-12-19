@@ -92,6 +92,9 @@
 {%- if config.extra.firmware_api and '<!-- firmware-find -->' in page.content %}
 <script src="{{ 'assets/js/firmware-find.js' | url }}" defer></script>
 {%- endif %}
+{%- if 'display-box--anim' in page.content %}
+<script src="{{ 'assets/js/anim-steps.js' | url }}" defer></script>
+{%- endif %}
 {%- for js in page.meta.scripts or [] %}
 <script src="{{ js | url }}" defer></script>
 {%- endfor %}

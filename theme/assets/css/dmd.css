@@ -687,6 +687,29 @@ a:hover { color: var(--cyan-soft); }
   box-shadow: 0 0 12px rgba(62, 232, 255, 0.18);
 }
 
+/* Sub-steps a, b, c inside a step */
+.prose ol ol { margin: 0.8em 0 0; }
+.prose ol ol > li { padding-left: 2.4em; }
+.prose ol ol > li + li { margin-top: 0.7em; }
+.prose ol ol > li::before { content: counter(step, lower-alpha); width: 1.7em; height: 1.7em; font-size: 0.75rem; top: 0; }
+.prose ol > li > p { margin: 0; }
+.prose ol > li > p + p, .prose ol > li > p + ol { margin-top: 0.8em; }
+
+/* Questions that open on a click, such as "Something not right?" */
+.prose .faq { margin: 0.6em 0; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.02); }
+.prose .faq summary {
+  position: relative;
+  padding: 12px 44px 12px 16px;
+  font-weight: 600; color: var(--heading);
+  list-style: none; cursor: pointer;
+}
+.prose .faq summary::-webkit-details-marker { display: none; }
+.prose .faq summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font: 700 1.1rem/1 var(--font-display); color: var(--cyan); }
+.prose .faq[open] summary::after { content: "\2212"; }
+.prose .faq summary:hover { color: var(--cyan-soft); }
+.prose .faq summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 10px; }
+.prose .faq > :not(summary) { margin: 0; padding: 0 16px 14px; }
+
 .prose table { width: 100%; border-collapse: collapse; margin: 1.4em 0; font-size: 0.95rem; }
 /* Wide tables scroll sideways on small screens instead of widening the page. */
 @media (max-width: 760px) { .prose table { display: block; overflow-x: auto; } }
@@ -1082,7 +1105,24 @@ a:hover { color: var(--cyan-soft); }
 .prose .display-box--board img { max-width: 460px; margin: 0 auto; border-radius: 8px; }
 /* A short animation of the steps, in the same box. */
 .prose .display-box--anim { padding: 18px 12px 10px; }
-.prose .display-box--anim img { max-width: 600px; margin: 0 auto; }
+.prose .display-box--anim img, .prose .anim-stage { max-width: 600px; margin: 0 auto; }
+.prose .display-box--anim-sm img, .prose .display-box--anim-sm .anim-stage { max-width: 400px; }
+/* Under an animation (anim-steps.js): play/pause, a button per step, and a bar for where the loop is. */
+.prose .anim-controls { display: flex; align-items: center; gap: 12px; max-width: 600px; margin: 12px auto 4px; }
+.prose .display-box--anim-sm .anim-controls { max-width: 400px; }
+.prose .anim-steps { display: flex; gap: 6px; }
+.prose .anim-controls button {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; flex: none;
+  border: 1px solid var(--line-strong); border-radius: 50%; background: transparent; color: var(--cyan-soft);
+  font: 600 0.8rem/1 var(--font-body); cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.prose .anim-controls button:hover { background: rgba(62, 232, 255, 0.12); border-color: var(--cyan); }
+.prose .anim-controls button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.prose .anim-controls .anim-step[aria-current] { background: var(--cyan); border-color: var(--cyan); color: #04161b; }
+.prose .anim-play svg { width: 12px; height: 12px; fill: currentColor; }
+.prose .anim-bar { position: relative; flex: 1; min-width: 40px; height: 4px; border-radius: 2px; background: rgba(80, 225, 255, 0.16); overflow: hidden; }
+.prose .anim-fill { position: absolute; inset: 0; background: var(--cyan); transform: scaleX(0); transform-origin: left center; }
+.prose .anim-tick { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #020607; }
 .prose figure { margin: 1.6em 0; }
 .prose figure img { display: block; width: 100%; margin: 0 0 0.7em; border-radius: 12px; }
 

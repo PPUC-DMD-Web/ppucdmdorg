@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-label="The Pico is taken off the PPUC/DMD board, BOOTSEL is held down while its USB cable is plugged into the computer, then the RPI-RP2 drive appears">
+<svg xmlns="http://www.w3.org/2000/svg" data-steps="0 4.9 7.5 12.3 15.9 18.7" viewBox="0 0 640 330" role="img" aria-label="The Pico is taken off the PPUC/DMD board, BOOTSEL is held down while its USB cable is plugged into the computer, then the RPI-RP2 drive appears">
+  <!-- data-steps: the second each step starts at, then the second the last step ends at. The guides show a
+       button per step under the animation (theme/assets/js/anim-steps.js); a step holds on its last frame. -->
   <!-- One loop of 20 seconds: take the Pico off, hold BOOTSEL, plug it in, let go, the drive appears, then flash the firmware below. -->
   <style>
     .scene   { animation: scene 20s infinite; }
