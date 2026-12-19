@@ -114,7 +114,9 @@ Repo: the variables `PORTAL_APP_ID` and `PORTAL_API` (the worker address), and t
 - Stored: per device, under a hash of its ID, its download links; and per IP address, under a hash, the
   times of its look-ups and the early-device numbers it tried, for at most a day. The links are never in this repo.
 
-The page part is `theme/docs-section.html` and `theme/assets/js/firmware-find.js`.
+The page part is `theme/partials/firmware-find.html` and `theme/assets/js/firmware-find.js`: below the cards of
+`/docs/firmware/` with `lookup: true` on the section in `mkdocs.yml`, and in every firmware guide where its
+Markdown has `<!-- firmware-find -->`.
 
 ### Configuration
 
@@ -124,4 +126,4 @@ The page part is `theme/docs-section.html` and `theme/assets/js/firmware-find.js
 | `FIRMWARE_TOKEN` | Secret | a long random text |
 | `FIRMWARE` | KV namespace binding | where the links are kept |
 
-Repo: the variable `FIRMWARE_API` (the worker address) shows the look-up on `/docs/firmware/`.
+Repo: the variable `FIRMWARE_API` (the worker address) turns the look-up on.

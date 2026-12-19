@@ -1,0 +1,23 @@
+{#- The firmware look-up (assets/js/firmware-find.js): the visitor types their device ID and the worker at
+    extra.firmware_api answers with that device's MEGA links. Only while that is set (mkdocs.yml).
+    On a section page it has its own heading (`fw_heading`); in a guide the guide's "## Get your files" heading
+    stands above it, and the box keeps the anchor #get-your-files of that heading. #}
+<section class="fw-find"{% if fw_heading %} id="get-your-files"{% endif %} data-firmware-find data-api="{{ config.extra.firmware_api }}"{% if fw_heading %} aria-labelledby="fw-find-title"{% else %} aria-label="Get your files"{% endif %}>
+  {%- if fw_heading %}
+  <div class="fw-find-head">
+    <h2 id="fw-find-title">Get your files</h2>
+    <p>Type the ID of your PPUC/DMD to download the newest firmware image or color file made for it.</p>
+  </div>
+  {%- endif %}
+  <form class="fw-find-form" novalidate>
+    <div class="field">
+      <label class="label" for="fw-id">Device ID</label>
+      <input id="fw-id" name="id" autocomplete="off" spellcheck="false" autocapitalize="characters"
+        maxlength="40" placeholder="AA01-1A2B-3C4D-5E6F">
+    </div>
+    <button class="btn btn--primary" type="submit">Find my files</button>
+  </form>
+  <p class="field-hint">The Product ID has 16 characters, such as AA01-1A2B-3C4D-5E6F. Early devices have a number
+    from 1 to 120 instead. One look-up every 25 seconds.</p>
+  <div class="fw-find-result" aria-live="polite"></div>
+</section>

@@ -18,7 +18,27 @@
       <a href="{{ 'docs/' | url }}">Docs</a>
       {%- if ns.s %}<span aria-hidden="true">/</span><a href="{{ ns.s.path | url }}">{{ ns.s.title }}</a>{% endif %}
     </nav>
-    {{ page.content | safe }}
+    {#- `<!-- firmware-find -->` in the page's Markdown, below its "## Get your files" heading, places the
+        firmware look-up there (theme/partials/firmware-find.html); without extra.firmware_api, a note instead. #}
+    {#- `updated:` in the front matter, such as "19 December 2026", shows when the page last changed, under its title. #}
+    {%- set body = page.content | safe %}
+    {%- if page.meta.updated %}
+    {%- set up %}</h1>
+<p class="doc-updated">Last updated {{ page.meta.updated }}</p>{% endset %}
+    {%- set body = body | replace('</h1>' | safe, up, 1) %}
+    {%- endif %}
+    {%- set fw_marker = '<!-- firmware-find -->' %}
+    {%- if fw_marker in page.content %}
+    {%- if config.extra.firmware_api %}
+    {%- set fw_heading = false %}
+    {%- set fw_box %}{% include "partials/firmware-find.html" %}{% endset %}
+    {%- else %}
+    {%- set fw_box %}<p class="fw-find-off">The look-up is not available on this copy of the site. Use it on <a href="https://ppucdmd.org/{{ page.url }}">ppucdmd.org</a>.</p>{% endset %}
+    {%- endif %}
+    {{ body | replace(fw_marker | safe, fw_box) }}
+    {%- else %}
+    {{ body }}
+    {%- endif %}
 
     {%- if ns.prev or ns.next %}
     <nav class="doc-pager" aria-label="More in {{ ns.s.title }}">
@@ -69,6 +89,9 @@
 {% endblock %}
 
 {% block scripts %}
+{%- if config.extra.firmware_api and '<!-- firmware-find -->' in page.content %}
+<script src="{{ 'assets/js/firmware-find.js' | url }}" defer></script>
+{%- endif %}
 {%- for js in page.meta.scripts or [] %}
 <script src="{{ js | url }}" defer></script>
 {%- endfor %}

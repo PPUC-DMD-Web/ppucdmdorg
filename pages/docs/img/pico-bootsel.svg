@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-label="The game is turned off, the Pico is taken off the PPUC/DMD board, BOOTSEL is held down while its USB cable is plugged into the computer, then the RPI-RP2 drive appears">
+  <!-- One loop of 24 seconds: turn the game off, take the Pico off, hold BOOTSEL, plug it in, let go, the drive appears, then flash the firmware below. -->
+  <style>
+    .scene   { animation: scene 24s infinite; }
+    .pico    { animation: pico 24s infinite ease-in-out; }
+    .hold    { animation: hold 24s infinite; }
+    .ring    { animation: ring 0.8s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
+    .cable   { stroke-dasharray: 260; animation: cable 24s infinite ease-in-out; }
+    .plug    { animation: plug 24s infinite; }
+    .drive   { animation: drive 24s infinite; }
+    .intro   { animation: intro 24s infinite; }
+    .lever   { animation: lever 24s infinite ease-in-out; transform-origin: 320px 150px; }
+    .led     { animation: led 24s infinite; }
+    .c1 { animation: c1 24s infinite; } .c2 { animation: c2 24s infinite; }
+    .c3 { animation: c3 24s infinite; } .c4 { animation: c4 24s infinite; } .c5 { animation: c5 24s infinite; }
+    @keyframes scene { 0%, 16.67% { opacity: 0 } 19.17% { opacity: 1 } 95% { opacity: 1 } 99.17%, 100% { opacity: 0 } }
+    @keyframes pico  { 0%, 16.67%, 23.33% { transform: translate(0, 0) } 28.33% { transform: translate(40px, -14px) }
+                       36.67%, 100% { transform: translate(236px, 0) } }
+    @keyframes hold  { 0%, 16.67%, 39.17% { opacity: 0 } 41.67%, 68.33% { opacity: 1 } 70.83%, 100% { opacity: 0 } }
+    @keyframes ring  { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.18) } }
+    @keyframes cable { 0%, 16.67%, 46.67% { stroke-dashoffset: 260 } 61.67%, 100% { stroke-dashoffset: 0 } }
+    @keyframes plug  { 0%, 16.67%, 60.83% { opacity: 0 } 62.5%, 100% { opacity: 1 } }
+    @keyframes drive { 0%, 16.67%, 71.67% { opacity: 0; transform: translateY(6px) } 75%, 100% { opacity: 1; transform: translateY(0) } }
+    @keyframes c1 { 0%, 16.67%, 37.5% { opacity: 1 } 39.17%, 100% { opacity: 0 } }
+    @keyframes c2 { 0%, 16.67%, 38.33% { opacity: 0 } 40%, 48.33% { opacity: 1 } 50%, 100% { opacity: 0 } }
+    @keyframes c3 { 0%, 16.67%, 49.17% { opacity: 0 } 50.83%, 68.33% { opacity: 1 } 70%, 100% { opacity: 0 } }
+    @keyframes c4 { 0%, 16.67%, 69.17% { opacity: 0 } 70.83%, 83.33% { opacity: 1 } 85%, 100% { opacity: 0 } }
+    @keyframes c5 { 0%, 84.17% { opacity: 0 } 85.83%, 100% { opacity: 1 } }
+    @keyframes intro { 0% { opacity: 0 } 2% { opacity: 1 } 15% { opacity: 1 } 16.67%, 100% { opacity: 0 } }
+    @keyframes lever { 0%, 6% { transform: scaleY(1) } 8%, 100% { transform: scaleY(-1) } }
+    @keyframes led   { 0%, 7% { fill: #3ddc84 } 7.5%, 100% { fill: #33393d } }
+    @media (prefers-reduced-motion: reduce) {
+      .intro, .lever, .led, .scene, .pico, .hold, .ring, .cable, .plug, .drive, .c1, .c2, .c3, .c4, .c5 { animation: none; }
+      .pico { transform: translate(236px, 0); } .cable { stroke-dashoffset: 0; } .c1, .c2, .c3, .c4 { opacity: 0; } .intro { display: none; }
+    }
+    text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; }
+  </style>
+
+  <!-- First: the game's power switch is flipped off -->
+  <g class="intro">
+    <rect x="262" y="58" width="116" height="184" rx="12" fill="#14191c" stroke="#2c3b41" stroke-width="2"/>
+    <text x="320" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#9fb3ba">ON</text>
+    <text x="320" y="228" text-anchor="middle" font-size="14" font-weight="700" fill="#9fb3ba">OFF</text>
+    <circle cx="320" cy="150" r="26" fill="#0b0e10" stroke="#3a4a50" stroke-width="2"/>
+    <g class="lever">
+      <rect x="313" y="98" width="14" height="52" rx="5" fill="#c8ccd2"/>
+      <circle cx="320" cy="98" r="11" fill="#e8ebee" stroke="#8a9096" stroke-width="1.5"/>
+    </g>
+    <circle cx="320" cy="150" r="9" fill="#8a9096"/>
+    <circle class="led" cx="358" cy="78" r="6" fill="#33393d"/>
+    <text x="320" y="316" text-anchor="middle" font-size="16" font-weight="600" fill="#e6f6fa">1 · Turn your game off</text>
+  </g>
+
+  <g class="scene">
+    <!-- The PPUC/DMD board: the Raspberry Pi on the left, the Pico's place, the ESP32-S3 on the right -->
+    <rect x="24" y="44" width="280" height="210" rx="10" fill="#14191c" stroke="#2c3b41" stroke-width="2"/>
+    <rect x="42" y="62" width="62" height="174" rx="6" fill="#2f7d43" stroke="#1f5a2e" stroke-width="2"/>
+    <g fill="#d6b45c"><circle cx="54" cy="74" r="3"/><circle cx="92" cy="74" r="3"/><circle cx="54" cy="224" r="3"/><circle cx="92" cy="224" r="3"/></g>
+    <!-- the two pin headers the Pico sits on -->
+    <rect x="118" y="78" width="7" height="156" rx="2" fill="#2a2a2a"/>
+    <rect x="153" y="78" width="7" height="156" rx="2" fill="#2a2a2a"/>
+    <rect x="214" y="70" width="70" height="150" rx="6" fill="#0d0f10" stroke="#2c3b41" stroke-width="2"/>
+    <rect x="226" y="140" width="46" height="58" rx="3" fill="#9aa3a8"/>
+    <g fill="#3a4a50"><rect x="180" y="90" width="20" height="14" rx="2"/><rect x="180" y="120" width="20" height="14" rx="2"/><rect x="180" y="150" width="20" height="14" rx="2"/></g>
+    <text x="164" y="276" text-anchor="middle" font-size="13" fill="#7f9aa3">PPUC/DMD REV 1A/B</text>
+
+    <!-- The computer -->
+    <rect x="446" y="70" width="170" height="112" rx="8" fill="#0b1a20" stroke="#3ee8ff" stroke-width="2.5"/>
+    <rect x="456" y="80" width="150" height="92" rx="3" fill="#06161c"/>
+    <path d="M430 186 h202 l-10 14 h-182 z" fill="#0b1a20" stroke="#3ee8ff" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="432" y="189" width="9" height="6" rx="1" fill="#3ee8ff"/>
+    <!-- the drive it shows -->
+    <g class="drive">
+      <rect x="500" y="100" width="62" height="40" rx="5" fill="#ffe31a"/>
+      <rect x="508" y="108" width="46" height="5" rx="2" fill="#7a6a00"/>
+      <circle cx="551" cy="131" r="3" fill="#7a6a00"/>
+      <text x="531" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#ffe31a">RPI-RP2</text>
+    </g>
+
+    <!-- The USB cable, from the computer to the Pico's USB port -->
+    <path class="cable" d="M436 196 C 424 266, 378 284, 375 252" fill="none" stroke="#c8ccd2" stroke-width="5" stroke-linecap="round"/>
+    <rect class="plug" x="368" y="241" width="14" height="13" rx="2" fill="#c8ccd2"/>
+
+    <!-- The Pico: on its headers, then next to the computer -->
+    <g class="pico">
+      <g transform="translate(112 80)">
+        <rect x="0" y="0" width="54" height="160" rx="4" fill="#3a9152" stroke="#1f5a2e" stroke-width="2"/>
+        <g fill="#d6b45c"><circle cx="7" cy="12" r="2.2"/><circle cx="7" cy="28" r="2.2"/><circle cx="7" cy="44" r="2.2"/><circle cx="7" cy="60" r="2.2"/><circle cx="7" cy="76" r="2.2"/><circle cx="7" cy="92" r="2.2"/><circle cx="7" cy="108" r="2.2"/><circle cx="7" cy="124" r="2.2"/><circle cx="7" cy="140" r="2.2"/>
+          <circle cx="47" cy="12" r="2.2"/><circle cx="47" cy="28" r="2.2"/><circle cx="47" cy="44" r="2.2"/><circle cx="47" cy="60" r="2.2"/><circle cx="47" cy="76" r="2.2"/><circle cx="47" cy="92" r="2.2"/><circle cx="47" cy="108" r="2.2"/><circle cx="47" cy="124" r="2.2"/><circle cx="47" cy="140" r="2.2"/></g>
+        <rect x="16" y="66" width="22" height="22" rx="2" fill="#151515"/>
+        <rect x="21" y="122" width="12" height="12" rx="2" fill="#f2efe6" stroke="#b5b0a0"/>
+        <rect x="19" y="152" width="16" height="10" rx="2" fill="#c8ccd2" stroke="#8a9096"/>
+        <!-- BOOTSEL held down -->
+        <g class="hold">
+          <circle class="ring" cx="27" cy="128" r="14" fill="none" stroke="#ffe31a" stroke-width="3"/>
+          <text x="-8" y="132" text-anchor="end" font-size="12" font-weight="700" fill="#ffe31a">BOOTSEL</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- What happens, step by step -->
+    <g font-size="16" font-weight="600" fill="#e6f6fa" text-anchor="middle">
+      <text class="c1" x="320" y="316">2 · Take the Pico off the board</text>
+      <text class="c2" x="320" y="316">3 · Hold down BOOTSEL</text>
+      <text class="c3" x="320" y="316">4 · Keep holding it and plug in the USB cable</text>
+      <text class="c4" x="320" y="316">5 · Let go: the RPI-RP2 drive appears</text>
+      <text class="c5" x="320" y="316" fill="#ffe31a">6 · Now flash the firmware below</text>
+    </g>
+  </g>
+</svg>

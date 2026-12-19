@@ -17,8 +17,8 @@ The site is built with [MkDocs](https://www.mkdocs.org/) and its own theme in `t
 | `/about/` | `pages/about.md`, `theme/story.html` |
 | `/distributors/` | `pages/distributors.md`, `theme/distributors.html` |
 | `/docs/` | `pages/docs/index.md`, `theme/docs.html`: a card per docs section |
-| `/docs/<section>/` | `pages/docs/<section>/index.md`, `theme/docs-section.html`: the section's pages, on `/docs/firmware/` with the firmware look-up ([portal/README.md](portal/README.md#firmware-downloads)) |
-| `/docs/<section>/<page>/` | `pages/docs/<section>/`, `theme/doc.html` |
+| `/docs/<section>/` | `pages/docs/<section>/index.md`, `theme/docs-section.html`: the section's pages, with `lookup: true` on the section the firmware look-up below them ([portal/README.md](portal/README.md#firmware-downloads)) |
+| `/docs/<section>/<page>/` | `pages/docs/<section>/`, `theme/doc.html`; `<!-- firmware-find -->` in a guide places the firmware look-up there (`theme/partials/firmware-find.html`) |
 | `/firmware/` and below | `pages/firmware/`: the old firmware pages, now `theme/redirect.html` pages that send visitors on to `/docs/firmware/` |
 | `/imprint/`, `/privacy/`, `/terms/` | `pages/*.md`, `theme/legal.html` |
 
@@ -33,6 +33,10 @@ The site is built with [MkDocs](https://www.mkdocs.org/) and its own theme in `t
   each has its folder with `firmware.uf2` and `firmware-update.uf2`. Then set the new version in
   `pages/docs/virtual-pinball/zedmd.md`, in two places: the firmware picker (`zf-version`, with
   the link to the build) and the menu (`data-version`).
+- **DMDreader firmware** for the download in the REV 1A & REV 1B guide goes in `pages/docs/firmware/files/`:
+  `dmdreader-rp2040.uf2`, the RP2040 `.uf2` file of a DMDreader build (github.com/PPUC/dmdreader). Then set the new
+  version in `pages/docs/firmware/rev1.md`, in the version line (`zf-version`: version, release link and
+  release date) and the download's file name.
   Distributor logos go into `theme/assets/img/distributors/`, dot matrix frames (`.raw`) into
   `theme/assets/dmd/`.
 - **Serum authors and colorizations:** one file per author, `data/serum/authors/<id>.yml`;

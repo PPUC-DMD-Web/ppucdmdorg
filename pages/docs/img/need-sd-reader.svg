@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="A micro SD card, and the USB micro SD card reader it goes into">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f6f8"/><stop offset="0.45" stop-color="#c3c9cf"/><stop offset="1" stop-color="#8e979f"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3f44"/><stop offset="0.5" stop-color="#1d2124"/><stop offset="1" stop-color="#0f1113"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="320" fill="#e9edef"/>
+
+  <!-- the micro SD card, 11 x 15 mm, label side up, the end with the contacts at the bottom: the right edge has the
+       small notch, then steps in so the lower part is narrower (9.7 mm); the top edge has the grip lip -->
+  <path d="M35 112 H93 Q97 112 97 116 V134 A3 3 0 0 0 97 140 V150 L89 155 V198 Q89 202 85 202 H35 Q31 202 31 198 V116 Q31 112 35 112 Z" fill="#202428"/>
+  <path d="M35 115.5 H93" stroke="#4a5157" stroke-width="3" stroke-linecap="round"/>
+  <rect x="36" y="122" width="48" height="44" rx="2" fill="#2f3a8f"/>
+  <text x="60" y="140" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#ffffff">micro</text>
+  <text x="60" y="160" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="900" font-style="italic" fill="#ffffff">SD</text>
+  <rect x="36" y="172" width="48" height="10" rx="1.5" fill="#d9a400"/>
+  <text x="64" y="226" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#5f686f">micro SD card</text>
+
+  <!-- into the slot -->
+  <path d="M122 160 h40" stroke="#2b3a8f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M152 149 l12 11 l-12 11" fill="none" stroke="#2b3a8f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- the card reader: the slot on the left, the USB-A end on the right -->
+  <rect x="348" y="130" width="90" height="60" rx="2" fill="url(#steel)" stroke="#7d868e" stroke-width="1.5"/>
+  <rect x="368" y="146" width="15" height="12" rx="1" fill="#3b4045"/>
+  <rect x="402" y="146" width="15" height="12" rx="1" fill="#3b4045"/>
+  <path d="M190 114 h154 a8 8 0 0 1 8 8 v76 a8 8 0 0 1 -8 8 h-154 a12 12 0 0 1 -12 -12 v-68 a12 12 0 0 1 12 -12 z" fill="url(#body)"/>
+  <rect x="176" y="136" width="7" height="48" rx="2" fill="#000"/>
+  <text x="267" y="156" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#c3c9cf">micro SD</text>
+  <text x="267" y="178" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#8d959b">READER</text>
+  <text x="306" y="244" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#5f686f">USB card reader</text>
+</svg>

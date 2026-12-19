@@ -54,32 +54,43 @@ extra:
   # (theme/doc.html) has the tree of all sections in its sidebar, with its own section open, and links to the
   # previous and next page of its section. `path` is relative to the site root. `sub` is the small line above
   # the text, `image` (optional) a picture of the site shown on the card. `image_fit: contain` on a section shows
-  # its picture whole instead of filling the card, for a wide photo such as a display. A section with one page can
-  # point `path` straight at that page, as ZeDMD does.
+  # its picture whole instead of filling the card, for a wide photo such as a display. `image_position` on a
+  # page's card picks the part of its picture the card shows (CSS object-position, e.g. `50% 36%`) when the
+  # middle is not right. `featured: true` on a page shows it first, as one wide card with a large picture,
+  # and the other pages of the section below it as smaller cards. A section with one page can point `path`
+  # straight at that page, as ZeDMD does.
   docs:
     - id: firmware
       title: Firmware & updates
       sub: Real pinball
       path: docs/firmware/
       image: docs/img/card-firmware.webp
-      lookup: true
+      # lookup: true  # the firmware look-up below the cards, hidden for now
       text: Firmware, Raspberry Pi software and colorizations for your PPUC/DMD, per revision.
       pages:
         - title: REV 3 & RetroDMD
           sub: Current generation
           path: docs/firmware/rev3/
-          image: docs/img/card-firmware.webp
-          text: The full-size board on the back of the panels, with the RP2354B and a Raspberry Pi Zero 2W.
+          image: docs/img/card-rev3.webp
+          featured: true
+          text: The full-size board with the LED panels directly screwed on. Includes the RP2354B and a Raspberry Pi Zero 2W.
         - title: REV 2
           sub: RP2354B board
           path: docs/firmware/rev2/
           image: img/story/10-rev2-installed.webp
+          image_position: 50% 41%
           text: The small RP2354B board with the Raspberry Pi on its 40-pin header.
-        - title: REV 1
+        - title: REV 1C
+          sub: Supporter Edition
+          path: docs/firmware/rev1c/
+          image: docs/img/card-rev1c.webp
+          text: The RP2040 is built onto the board. With an ESP32-S3 and a Raspberry Pi Zero 2W.
+        - title: REV 1A & REV 1B
           sub: Supporter Edition
           path: docs/firmware/rev1/
           image: img/story/07-rev1-installed.webp
-          text: REV. 1A, 1B and 1C. The board with an RP2040, an ESP32-S3 and a Raspberry Pi Zero 2W.
+          image_position: 50% 36%
+          text: The RP2040 is a pluggable Raspberry Pi Pico on a header. With an ESP32-S3 and a Raspberry Pi Zero 2W.
     - id: virtual-pinball
       title: ZeDMD
       sub: Virtual pinball
@@ -229,4 +240,4 @@ extra:
     # The country whose law applies to the Terms of use, and the data protection authority there.
     country: "the Netherlands"
     authority: 'Autoriteit Persoonsgegevens, <a href="https://autoriteitpersoonsgegevens.nl">autoriteitpersoonsgegevens.nl</a>'
-    updated: "17 December 2026"
+    updated: "19 December 2026"

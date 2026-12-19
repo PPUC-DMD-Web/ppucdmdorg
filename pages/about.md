@@ -6,8 +6,8 @@ kicker: About
 heading: PPUC/DMD
 lead: "It started in 2023 with one goal: get Serum running on real pinball machines, and make it easy to approach for users and colorizers alike. Using the latest technology, the aim was a great performing device with no drawbacks."
 
-# The people behind it. `photo` (optional) is a square picture in pages/img/about/, shown in black and
-# white; without one, a profile silhouette is shown. `author` (optional) is their id in data/serum.yml:
+# The people behind it. `photo` (optional) is a square picture in pages/img/about/, shown in colour;
+# without one, a profile silhouette is shown. `author` (optional) is their id in data/serum.yml:
 # the card then links to their profile page.
 intro_title: The project
 people:

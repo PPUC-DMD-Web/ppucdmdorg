@@ -1,7 +1,8 @@
 {% extends "main.html" %}
 
 {#- The page of one docs section, /docs/<section>/ (`section: <id>` in the front matter): a card per page of
-    that section in extra.docs (mkdocs.yml), then the hint. With `lookup: true` on the section, the firmware
+    that section in extra.docs (mkdocs.yml), under `pages_title` if the front matter has one, then the hint
+    (`hint`, `hint_title`) if it has one. With `lookup: true` on the section, the firmware
     look-up comes last. #}
 {% block content %}
 {%- set ns = namespace(s=none) %}
@@ -11,30 +12,44 @@
   <nav class="crumb-trail" aria-label="Breadcrumb"><a href="{{ 'docs/' | url }}">Docs</a></nav>
   <header class="page-head">
     <h1>{{ page.meta.heading or page.title }}</h1>
-    <div class="page-lead">{{ page.content | safe }}</div>
+    {%- if page.content | trim %}<div class="page-lead">{{ page.content | safe }}</div>{% endif %}
   </header>
 
   {%- if s %}
-  <section class="doc-group" aria-labelledby="doc-pages-title">
-    <header class="doc-group-head">
-      <h2 id="doc-pages-title">{{ page.meta.pages_title or 'In this section' }}</h2>
-    </header>
-    <div class="doc-grid">
-      {%- for d in s.pages %}
-      <a class="doc-card{% if d.image %} doc-card--media{% endif %}" href="{{ d.path | url }}">
+  {#- A page with `featured: true` (the current generation) gets one wide card with a large picture;
+      the other pages follow as smaller cards, under `older_title` from the front matter if there is one. #}
+  {%- macro card(d, featured=false) %}
+      <a class="doc-card{% if d.image %} doc-card--media{% endif %}{% if featured %} doc-card--featured{% endif %}" href="{{ d.path | url }}">
         {%- if d.image %}
-        <span class="doc-card-media"><img src="{{ d.image | url }}" alt="" loading="lazy"></span>
+        <span class="doc-card-media"><img src="{{ d.image | url }}" alt=""{% if not featured %} loading="lazy"{% endif %}{% if d.image_position %} style="object-position: {{ d.image_position }}"{% endif %}></span>
         {%- endif %}
         <span class="doc-card-body">
           {%- if d.sub %}<span class="doc-card-sub">{{ d.sub }}</span>{% endif %}
           <span class="doc-card-title">{{ d.title }}</span>
           <span class="doc-card-text">{{ d.text }}</span>
-          <span class="doc-card-cta">Read <span aria-hidden="true">&rarr;</span></span>
+          <span class="doc-card-cta">{% if featured %}Open the guide{% else %}Read{% endif %} <span aria-hidden="true">&rarr;</span></span>
         </span>
       </a>
-      {%- endfor %}
+  {%- endmacro %}
+  {%- set featured = s.pages | selectattr('featured') | list %}
+  {%- set others = s.pages | rejectattr('featured') | list %}
+  {%- if featured %}
+  <section class="doc-group doc-group--featured" aria-label="{{ page.title }}">
+    {%- for d in featured %}{{ card(d, true) }}{% endfor %}
+  </section>
+  {%- endif %}
+  {%- if others %}
+  <section class="doc-group"{% if page.meta.older_title or page.meta.pages_title %} aria-labelledby="doc-pages-title"{% else %} aria-label="{{ page.title }}"{% endif %}>
+    {%- if page.meta.older_title or page.meta.pages_title %}
+    <header class="doc-group-head">
+      <h2 id="doc-pages-title">{{ page.meta.older_title or page.meta.pages_title }}</h2>
+    </header>
+    {%- endif %}
+    <div class="doc-grid{% if featured %} doc-grid--compact{% endif %}">
+      {%- for d in others %}{{ card(d) }}{% endfor %}
     </div>
   </section>
+  {%- endif %}
   {%- endif %}
 
   {%- if page.meta.hint %}
@@ -43,26 +58,10 @@
     <p>{{ page.meta.hint | safe }}</p>
   </aside>
   {%- endif %}
-  {#- The firmware look-up (assets/js/firmware-find.js): the visitor types their device ID and the worker
-      at extra.firmware_api answers with that device's MEGA links. Only while that is set (mkdocs.yml). #}
+  {#- The firmware look-up, below the cards, with `lookup: true` on the section. #}
   {%- if s and s.lookup and config.extra.firmware_api %}
-  <section class="fw-find" id="get-your-files" data-firmware-find data-api="{{ config.extra.firmware_api }}" aria-labelledby="fw-find-title">
-    <div class="fw-find-head">
-      <h2 id="fw-find-title">Get your files</h2>
-      <p>Type the ID of your PPUC/DMD to download the newest firmware image or color file made for it.</p>
-    </div>
-    <form class="fw-find-form" novalidate>
-      <div class="field">
-        <label class="label" for="fw-id">Device ID</label>
-        <input id="fw-id" name="id" autocomplete="off" spellcheck="false" autocapitalize="characters"
-          maxlength="40" placeholder="AA01-1A2B-3C4D-5E6F">
-      </div>
-      <button class="btn btn--primary" type="submit">Find my files</button>
-    </form>
-    <p class="field-hint">The Product ID has 16 characters, such as AA01-1A2B-3C4D-5E6F. Early devices have a number
-      from 1 to 120 instead. One look-up every 25 seconds.</p>
-    <div class="fw-find-result" aria-live="polite"></div>
-  </section>
+  {%- set fw_heading = true %}
+  {% include "partials/firmware-find.html" %}
   {%- endif %}
 </div>
 {% endblock %}

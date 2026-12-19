@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-label="A laptop">
+  <rect width="480" height="320" fill="#e9edef"/>
+  <!-- the screen -->
+  <rect x="120" y="62" width="240" height="156" rx="10" fill="#1c1f22"/>
+  <rect x="132" y="74" width="216" height="132" rx="3" fill="#3d6f8f"/>
+  <path d="M132 170 l58 -44 l42 30 l36 -24 l80 56 v18 h-216 z" fill="#2f5873"/>
+  <circle cx="300" cy="104" r="12" fill="#e7c55a"/>
+  <!-- the keyboard half -->
+  <path d="M100 224 h280 l28 30 h-336 z" fill="#c9ced3" stroke="#8d959b" stroke-width="2" stroke-linejoin="round"/>
+  <g fill="#8d959b"><rect x="132" y="232" width="216" height="5" rx="2"/><rect x="124" y="241" width="232" height="5" rx="2"/></g>
+  <rect x="204" y="254" width="72" height="6" rx="3" fill="#8d959b"/>
+  <!-- a USB port on its side -->
+  <rect x="384" y="236" width="12" height="7" rx="1" fill="#1c1f22"/>
+</svg>
