@@ -26,7 +26,7 @@ software such as DMDExt, which sends the coloured frames over USB.
 Step-by-step guides in the docs:
 
 - [Install a colorization on a real pinball machine](../docs/firmware/rev3.md)
-- [Set up a ZeDMD for virtual pinball](../docs/virtual-pinball/zedmd.md)
+- [Set up a ZeDMD for virtual pinball](../docs/zedmd/index.md)
 
 ## Make your own
 

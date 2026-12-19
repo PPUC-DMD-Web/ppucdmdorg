@@ -109,10 +109,10 @@ Repo: the variables `PORTAL_APP_ID` and `PORTAL_API` (the worker address), and t
 ```
 
 - Customers do not sign in. Only the team's token can change the links.
-- Limits per IP address, found or not: one look-up every 25 seconds, 10 an hour, and 3 different
-  early-device numbers a day (those are guessable; Product IDs are not). A refused look-up is not counted.
+- Limits per IP address, found or not: one look-up every 25 seconds and 10 an hour. A refused look-up is not
+  counted. Only Product IDs can be looked up: early-device numbers are guessable, so they are not.
 - Stored: per device, under a hash of its ID, its download links; and per IP address, under a hash, the
-  times of its look-ups and the early-device numbers it tried, for at most a day. The links are never in this repo.
+  times of its look-ups, for at most a day. The links are never in this repo.
 
 The page part is `theme/partials/firmware-find.html` and `theme/assets/js/firmware-find.js`: below the cards of
 `/docs/firmware/` with `lookup: true` on the section in `mkdocs.yml`, and in every firmware guide where its

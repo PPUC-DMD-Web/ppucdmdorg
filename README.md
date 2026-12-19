@@ -28,10 +28,10 @@ The site is built with [MkDocs](https://www.mkdocs.org/) and its own theme in `t
   `extra:`. A new docs page goes into the folder of its section in `pages/docs/`
   with `template: doc.html`, and into `pages:` of that section in `extra.docs`, so the docs pages, the sidebar and the
   previous/next links show it.
-- **ZeDMD firmware** for the firmware picker on `/docs/virtual-pinball/zedmd/` goes in
-  `pages/docs/virtual-pinball/files/`: unpack the `ZeDMD-RP2350_*_PPUCDMD` artifacts of the ZeDMD build there, so
+- **ZeDMD firmware** for the firmware picker on `/docs/zedmd/` goes in
+  `pages/docs/zedmd/files/`: unpack the `ZeDMD-RP2350_*_PPUCDMD` artifacts of the ZeDMD build there, so
   each has its folder with `firmware.uf2` and `firmware-update.uf2`. Then set the new version in
-  `pages/docs/virtual-pinball/zedmd.md`, in two places: the firmware picker (`zf-version`, with
+  `pages/docs/zedmd/index.md`, in two places: the firmware picker (`zf-version`, with
   the link to the build) and the menu (`data-version`).
 - **DMDreader firmware** for the download in the REV 1A & REV 1B guide goes in `pages/docs/firmware/files/`:
   `dmdreader-rp2040.uf2`, the RP2040 `.uf2` file of a DMDreader build (github.com/PPUC/dmdreader). Then set the new

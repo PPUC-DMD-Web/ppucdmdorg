@@ -18,10 +18,9 @@
   var KINDS = { image: "Firmware image", color: "Color file" };
   var timer = null;
 
-  // As the worker reads it: the Product ID (16 hex digits, dashes and spaces allowed) or an entry number.
+  // As the worker reads it: the Product ID, 16 hex digits, dashes and spaces allowed.
   function valid(text) {
-    var s = text.trim().toLowerCase().replace(/[\s-]/g, "");
-    return /^[0-9a-f]{16}$/.test(s) || /^#?[0-9]{1,6}$/.test(s) && Number(s.replace("#", "")) > 0;
+    return /^[0-9a-f]{16}$/.test(text.trim().toLowerCase().replace(/[\s-]/g, ""));
   }
 
   function el(tag, cls, text) {
@@ -82,8 +81,7 @@
     event.preventDefault();
     if (button.disabled) return;
     if (!valid(input.value)) {
-      say("That is not a device ID: type the 16 characters of the Product ID, such as AA01-1A2B-3C4D-5E6F, " +
-        "or the number of an early device.", true);
+      say("That is not a device ID: type the 16 characters of the Product ID, such as AA01-1A2B-3C4D-5E6F.", true);
       input.focus();
       return;
     }

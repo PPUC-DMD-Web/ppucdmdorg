@@ -26,7 +26,6 @@
     </g>
     <path d="M160 112 l-6 -4 v8 z" fill="#9aa3aa"/>
     <circle cx="146" cy="103" r="2.6" fill="#9aa3aa"/><rect x="148" y="118.5" width="5" height="5" fill="#9aa3aa"/>
-    <text x="106" y="172" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#5f686f">USB-A</text>
   </g>
 
   <!-- Micro USB plug, pointing right: cable boot, slim grip, small steel tip with its two latch slots -->
@@ -36,6 +35,5 @@
     <rect x="399" y="203" width="32" height="22" rx="1.5" fill="url(#steel)" stroke="#7d868e" stroke-width="1.5"/>
     <rect x="417" y="207" width="8" height="3" rx="1" fill="#3b4045"/>
     <rect x="417" y="218" width="8" height="3" rx="1" fill="#3b4045"/>
-    <text x="392" y="262" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#5f686f">Micro USB</text>
   </g>
 </svg>

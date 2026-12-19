@@ -72,12 +72,11 @@ function corsHeaders(env, origin) {
 // Stored in FIRMWARE, per device, under "device:<SHA-256 of its key>":
 //   { image: { link, name, shared, path }, color: { ... } }
 // A key is "otp:<Product ID, 16 hex digits>" or, for an early device without one, "entry:<number>". A
-// device keeps the newest link of each kind.
+// device keeps the newest link of each kind. Visitors look up Product IDs only: entry numbers can be guessed.
 
 // Look-ups of one visitor (one IP address). A refused look-up does not count and stores nothing.
 const FIND_PAUSE = 25;                  // seconds between two look-ups
 const HOUR_LOOKUPS = 10;                // look-ups in an hour, counted from the first
-const DAY_NUMBERS = 3;                  // different early-device numbers in a day, counted from the first
 const HOUR = 3600;
 const DAY = 24 * HOUR;
 const MAX_LINK_CHANGES = 400;           // in one message
@@ -100,18 +99,17 @@ function remember(hash, record, now) {
 }
 
 // What is kept of one visitor, under "wait:<hash of the address>", at most a day:
-//   { last: time of the last look-up, hour: [start, count], day: [start, numbers looked up] }
-// Only early-device numbers are kept: a Product ID cannot be guessed, an entry number can.
+//   { last: time of the last look-up, hour: [start, count] }
 function visitorRecord(stored, memory, now) {
   const pick = [stored, memory].filter((r) => r && typeof r.last === "number").sort((a, b) => b.last - a.last)[0];
   const r = pick ? JSON.parse(JSON.stringify(pick)) : { last: 0 };
   if (!Array.isArray(r.hour) || now - r.hour[0] >= HOUR * 1000) r.hour = [now, 0];
-  if (!Array.isArray(r.day) || !Array.isArray(r.day[1]) || now - r.day[0] >= DAY * 1000) r.day = [now, []];
+  delete r.day;                         // kept by older versions of the worker
   return r;
 }
 
 // Why this look-up must wait, and how long in seconds; null when it may go ahead.
-function refusal(r, key, now) {
+function refusal(r, now) {
   const left = (start, seconds) => Math.max(1, Math.ceil((start + seconds * 1000 - now) / 1000));
   if (now - r.last < FIND_PAUSE * 1000) {
     const wait = left(r.last, FIND_PAUSE);
@@ -120,11 +118,6 @@ function refusal(r, key, now) {
   if (r.hour[1] >= HOUR_LOOKUPS) {
     const wait = left(r.hour[0], HOUR);
     return { wait, error: "Too many look-ups: please try again in " + Math.ceil(wait / 60) + " minutes." };
-  }
-  if (key.startsWith("entry:") && !r.day[1].includes(key) && r.day[1].length >= DAY_NUMBERS) {
-    const wait = left(r.day[0], DAY);
-    return { wait, error: "Too many different device numbers today: please try again in " + Math.ceil(wait / HOUR) +
-      " hours, or ask the shop you bought your PPUC/DMD from." };
   }
   return null;
 }
@@ -151,14 +144,10 @@ async function readJson(request, max) {
   throw new UserError("The request is not readable.");
 }
 
-// What a visitor types: the Product ID with or without dashes and spaces, in any case, or an entry number,
-// with or without "#". A 16-digit number is a Product ID: entries never get that far.
+// What a visitor types: the Product ID, with or without dashes and spaces, in any case.
 function typedKey(text) {
   const s = String(text || "").trim().toLowerCase().replace(/[\s-]/g, "");
-  if (/^[0-9a-f]{16}$/.test(s)) return "otp:" + s;
-  const n = s.replace(/^#/, "");
-  if (/^[0-9]{1,6}$/.test(n) && Number(n) > 0) return "entry:" + Number(n);
-  return null;
+  return /^[0-9a-f]{16}$/.test(s) ? "otp:" + s : null;
 }
 
 async function findFirmware(request, env, cors) {
@@ -167,7 +156,7 @@ async function findFirmware(request, env, cors) {
   const key = typedKey(body.id);
   if (!key) {
     return json({ error: "That is not a device ID. Type the Product ID of your PPUC/DMD (16 characters, such as " +
-      "AA01-1A2B-3C4D-5E6F) or, for an early device, its number." }, 400, cors);
+      "AA01-1A2B-3C4D-5E6F)." }, 400, cors);
   }
   // The limits of one IP address, found or not (see refusal). Only a hash of the address is kept.
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -181,11 +170,10 @@ async function findFirmware(request, env, cors) {
     // An older or broken entry: start afresh.
   }
   const record = visitorRecord(stored, recentFinds.get(hash), now);
-  const refused = refusal(record, key, now);
+  const refused = refusal(record, now);
   if (refused) return json(refused, 429, { ...cors, "Retry-After": String(refused.wait) });
   record.last = now;
   record.hour[1] += 1;
-  if (key.startsWith("entry:") && !record.day[1].includes(key)) record.day[1].push(key);
   remember(hash, record, now);
   try {
     await store.put(waitKey, JSON.stringify(record), { expirationTtl: DAY });

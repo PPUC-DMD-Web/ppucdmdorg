@@ -1,5 +1,5 @@
 /*
- * The ZeDMD firmware picker on /docs/virtual-pinball/zedmd/ ([data-zedmd-flasher]): pick the display, then
+ * The ZeDMD firmware picker on /docs/zedmd/ ([data-zedmd-flasher]): pick the display, then
  * download its .uf2, or flash it straight from the browser.
  *
  * The files are the artifacts of the ZeDMD build (github.com/PPUC/ZeDMD, .github/workflows/ZeDMD.yml),
