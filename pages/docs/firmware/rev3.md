@@ -36,7 +36,7 @@ Does the display not show a device ID? Contact the [distributor](../../distribut
 
 ## 3. Flash the firmware to the SD card
 
-<div class="display-box display-box--anim display-box--anim-sm"><img src="../../img/sd-card-update-rev3.svg" alt="The game is turned off, the micro SD card goes from its slot on the board into the computer, the .img.xz file is written to it with balenaEtcher, and the card goes back into its slot" width="640" height="330"></div>
+<div class="display-box display-box--anim"><img src="../../img/sd-card-update-rev3.svg" alt="The game is turned off, the micro SD card goes from its slot on the board into a card reader on the computer, the .img.xz file is written to it with balenaEtcher, and the card goes back into its slot" width="640" height="330"></div>
 
 1. Turn the game off and download the firmware image above.
 2. Take the micro SD card out of its slot on the board and put it into your card reader. On a REV 3 the slot is
@@ -62,7 +62,7 @@ Does the display not show a device ID? Contact the [distributor](../../distribut
 4. Change the settings to your liking, or exit the menu straight away. Turning the game off and on again also
    restarts the display. That's it: your PPUC/DMD is updated.
 
-## Something not right?
+## Possible issues
 
 <details class="faq" markdown>
 <summary>The look-up doesn't find my device ID</summary>
@@ -79,16 +79,9 @@ Push the card all the way into the card reader, then try another USB port. The s
 </details>
 
 <details class="faq" markdown>
-<summary>My computer wants to format the card, or says it can't read it</summary>
-
-Click **Cancel** on Windows, or **Ignore** on a Mac. This is normal after writing the image: part of the card is in a format your computer can't read, while the Raspberry Pi can. Never format the card, as that erases the update.
-
-</details>
-
-<details class="faq" markdown>
 <summary>balenaEtcher says the flash or the validation failed</summary>
 
-Flash the card again, if you can with another USB port or card reader. If it keeps failing, the card may be worn out: write the image to a new micro SD card of the same size or larger.
+Flash the card again, if you can with another USB port or card reader. If it keeps failing, contact the distributor you bought from.
 
 </details>
 

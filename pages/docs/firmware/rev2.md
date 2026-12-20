@@ -28,7 +28,7 @@ Ask the [distributor](../../distributors.md) you bought your display from.
 
 ## 3. Flash the firmware to the SD card
 
-<div class="display-box display-box--anim"><img src="../../img/sd-card-update.svg" alt="The game is turned off, the micro SD card goes from the Raspberry Pi into a card reader on the computer, the .img.xz file is written to it with balenaEtcher, and the card goes back into the Raspberry Pi" width="640" height="330"></div>
+<div class="display-box display-box--anim"><img src="../../img/sd-card-update-rev2.svg" alt="The game is turned off, the micro SD card goes from the Raspberry Pi into a card reader on the computer, the .img.xz file is written to it with balenaEtcher, and the card goes back into the Raspberry Pi" width="640" height="330"></div>
 
 1. Turn the game off and download the firmware image above.
 2. Take the micro SD card out of the Raspberry Pi and put it into your card reader.
@@ -40,9 +40,20 @@ Ask the [distributor](../../distributors.md) you bought your display from.
     3. Press **Flash!** and allow it if your computer asks for permission. Writing and checking the card takes a
        few minutes. If your computer asks to format the disk afterwards, click **Cancel**.
 
-4. Put the SD card back into the Raspberry Pi and start the game to check that all is well.
+4. Put the SD card back into the Raspberry Pi.
 
-## Something not right?
+## 4. Start the update
+
+<div class="display-box display-box--anim display-box--anim-sm"><img src="../../img/update-start-rev3.svg" alt="The game is turned on. After about 10 seconds the display turns off, about 5 seconds later it reboots into the menu, with the new version at the bottom right. The display is updated" width="400" height="166"></div>
+
+1. Turn the game on. The update starts by itself.
+2. After about 10 seconds, the display turns off completely. Leave the game on.
+3. About 5 seconds later, the display reboots into the menu. At the bottom right you see the
+   version it has updated to.
+4. Change the settings to your liking, or exit the menu straight away. Turning the game off and on again also
+   restarts the display. That's it: your PPUC/DMD is updated.
+
+## Possible issues
 
 <details class="faq" markdown>
 <summary>The look-up doesn't find my device ID</summary>
@@ -59,22 +70,15 @@ Push the card all the way into the card reader, then try another USB port. The s
 </details>
 
 <details class="faq" markdown>
-<summary>My computer wants to format the card, or says it can't read it</summary>
-
-Click **Cancel** on Windows, or **Ignore** on a Mac. This is normal after writing the image: part of the card is in a format your computer can't read, while the Raspberry Pi can. Never format the card, as that erases the update.
-
-</details>
-
-<details class="faq" markdown>
 <summary>balenaEtcher says the flash or the validation failed</summary>
 
-Flash the card again, if you can with another USB port or card reader. If it keeps failing, the card may be worn out: write the image to a new micro SD card of the same size or larger.
+Flash the card again, if you can with another USB port or card reader. If it keeps failing, contact the distributor you bought from.
 
 </details>
 
 <details class="faq" markdown>
-<summary>The display stays dark after the update</summary>
+<summary>The display remains single color after the update</summary>
 
-Turn the game off and check that the micro SD card is all the way in the Raspberry Pi, then turn it on again. Still dark? Write the image to the card once more. If that doesn't help, ask the [distributor](../../distributors.md) you bought your display from.
+Turn the game off and check that the micro SD card is pushed all the way into the Raspberry Pi. If you forgot to put it back after writing the image, insert it now. Then turn the game on again. If that doesn't help, flash the micro SD card one more time. If the display still remains orange, or shows one of the default colors selected in the menu, contact your [distributor](../../distributors.md).
 
 </details>

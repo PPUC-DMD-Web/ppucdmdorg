@@ -45,7 +45,7 @@ PPUC/DMD already present, then send a message through the [contact form of Jan's
 
 4. Put the SD card back into the Raspberry Pi and start the game to check that all is well.
 
-## Something not right?
+## Possible issues
 
 <details class="faq" markdown>
 <summary>The look-up doesn't find my device ID</summary>
@@ -62,22 +62,15 @@ Push the card all the way into the card reader, then try another USB port. The s
 </details>
 
 <details class="faq" markdown>
-<summary>My computer wants to format the card, or says it can't read it</summary>
-
-Click **Cancel** on Windows, or **Ignore** on a Mac. This is normal after writing the image: part of the card is in a format your computer can't read, while the Raspberry Pi can. Never format the card, as that erases the update.
-
-</details>
-
-<details class="faq" markdown>
 <summary>balenaEtcher says the flash or the validation failed</summary>
 
-Flash the card again, if you can with another USB port or card reader. If it keeps failing, the card may be worn out: write the image to a new micro SD card of the same size or larger.
+Flash the card again, if you can with another USB port or card reader. If it keeps failing, contact the distributor you bought from.
 
 </details>
 
 <details class="faq" markdown>
-<summary>The display stays dark after the update</summary>
+<summary>The display remains single color after the update</summary>
 
-Turn the game off and check that the micro SD card is all the way in the Raspberry Pi, then turn it on again. Still dark? Write the image to the card once more. If that doesn't help, send a message through the [contact form of Jan's Pinball Mods](https://janspinballmods.com/contact/).
+Turn the game off and check that the micro SD card is pushed all the way into the Raspberry Pi. If you forgot to put it back after writing the image, insert it now. Then turn the game on again. If that doesn't help, flash the micro SD card one more time. If the display still remains orange, or shows one of the default colors selected in the menu, contact your [distributor](../../distributors.md).
 
 </details>

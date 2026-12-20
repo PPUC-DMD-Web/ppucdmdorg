@@ -1,16 +1,12 @@
 {% extends "main.html" %}
 
 {#- A page of the docs (pages/docs/<section>/*.md, `template: doc.html`). Beside the text: the page's own
-    headings, then the tree of every docs section in extra.docs (mkdocs.yml) with this page's section open;
-    below it the previous and next page of that section. `scripts:` in the front matter lists extra scripts
+    headings, then the tree of every docs section in extra.docs (mkdocs.yml) with this page's section open.
+    `scripts:` in the front matter lists extra scripts
     (paths from the site root), such as the settings menu simulator. #}
 {% block content %}
-{%- set ns = namespace(s=none, list=[], prev=none, next=none, here=-1) %}
+{%- set ns = namespace(s=none) %}
 {%- for x in config.extra.docs %}{% for d in x.pages %}{% if page.url == d.path %}{% set ns.s = x %}{% endif %}{% endfor %}{% endfor %}
-{%- if ns.s %}{% set ns.list = ns.s.pages %}{% endif %}
-{%- for d in ns.list %}{% if page.url == d.path %}{% set ns.here = loop.index0 %}{% endif %}{% endfor %}
-{%- if ns.here > 0 %}{% set ns.prev = ns.list[ns.here - 1] %}{% endif %}
-{%- if ns.here >= 0 and ns.here + 1 < ns.list | length %}{% set ns.next = ns.list[ns.here + 1] %}{% endif %}
 {%- set has_toc = page.toc and (page.toc | list | length) > 0 and (page.toc | first).children %}
 <div class="wrap page page--toc">
   <article class="prose">
@@ -38,23 +34,6 @@
     {{ body | replace(fw_marker | safe, fw_box) }}
     {%- else %}
     {{ body }}
-    {%- endif %}
-
-    {%- if ns.prev or ns.next %}
-    <nav class="doc-pager" aria-label="More in {{ ns.s.title }}">
-      {%- if ns.prev %}
-      <a class="doc-pager-link" href="{{ ns.prev.path | url }}" rel="prev">
-        <span class="doc-pager-dir">&larr; Previous</span>
-        <span class="doc-pager-title">{{ ns.prev.nav or ns.prev.title }}</span>
-      </a>
-      {%- else %}<span></span>{% endif %}
-      {%- if ns.next %}
-      <a class="doc-pager-link doc-pager-link--next" href="{{ ns.next.path | url }}" rel="next">
-        <span class="doc-pager-dir">Next &rarr;</span>
-        <span class="doc-pager-title">{{ ns.next.nav or ns.next.title }}</span>
-      </a>
-      {%- endif %}
-    </nav>
     {%- endif %}
   </article>
   <aside class="toc" aria-label="On this page">

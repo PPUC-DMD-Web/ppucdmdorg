@@ -14,6 +14,10 @@
     .scene { animation: scene 24s infinite; }
     .card  { animation: card 24s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
     .app   { animation: app 24s infinite; }
+    .zoom  { animation: zoom 24s infinite ease-in-out; transform-box: view-box; transform-origin: 0 0; }
+    .board { animation: board 24s infinite; }
+    .cardvis { animation: cardvis 24s infinite; }
+    .incard { animation: incard 24s infinite; opacity: 0; }
     .bar   { animation: bar 24s infinite linear; transform-box: fill-box; transform-origin: left center; }
     .done  { animation: done 24s infinite; }
     .hl1 { animation: hl1 24s infinite; opacity: 0; } .hl2 { animation: hl2 24s infinite; opacity: 0; } .hl3 { animation: hl3 24s infinite; opacity: 0; }
@@ -23,11 +27,16 @@
     @keyframes led   { 0%, 7% { fill: #3ddc84 } 7.5%, 100% { fill: #33393d } }
     @keyframes scene { 0%, 16.67% { opacity: 0 } 19% { opacity: 1 } 95% { opacity: 1 } 99%, 100% { opacity: 0 } }
     @keyframes card  { 0%, 23% { transform: translate(0, 0) rotate(0) } 28% { transform: translate(0, 22px) rotate(0) }
-                       34%, 76% { transform: translate(-90px, -15px) rotate(-90deg) }
+                       34%, 77% { transform: translate(-90px, -15px) rotate(-90deg) }
                        82% { transform: translate(0, 22px) rotate(0) } 87%, 100% { transform: translate(0, 0) rotate(0) } }
+    @keyframes zoom  { 0%, 36% { transform: translate(0, 0) scale(1) } 39%, 74.5% { transform: translate(30px, -67px) scale(1.6) }
+                       77%, 100% { transform: translate(0, 0) scale(1) } }
+    @keyframes board { 0%, 35.5% { opacity: 1 } 37.5%, 75% { opacity: 0 } 77%, 100% { opacity: 1 } }
+    @keyframes cardvis { 0%, 36% { opacity: 1 } 36.01%, 76.99% { opacity: 0 } 77%, 100% { opacity: 1 } }
+    @keyframes incard  { 0%, 36% { opacity: 0 } 36.01%, 76.99% { opacity: 1 } 77%, 100% { opacity: 0 } }
     @keyframes app   { 0%, 36% { opacity: 0 } 38%, 100% { opacity: 1 } }
     @keyframes bar   { 0%, 60% { transform: scaleX(0) } 70%, 100% { transform: scaleX(1) } }
-    @keyframes done  { 0%, 70% { opacity: 0 } 72%, 100% { opacity: 1 } }
+    @keyframes done  { 0%, 69.5% { opacity: 0 } 70.5%, 100% { opacity: 1 } }
     @keyframes hl1   { 0%, 40% { opacity: 0 } 41%, 47% { opacity: 0.35 } 48%, 100% { opacity: 0 } }
     @keyframes hl2   { 0%, 48% { opacity: 0 } 49%, 55% { opacity: 0.35 } 56%, 100% { opacity: 0 } }
     @keyframes hl3   { 0%, 56% { opacity: 0 } 57%, 60% { opacity: 1 } 61%, 100% { opacity: 0 } }
@@ -35,7 +44,7 @@
     @keyframes c3 { 0%, 36% { opacity: 0 } 38%, 74% { opacity: 1 } 76%, 100% { opacity: 0 } }
     @keyframes c4 { 0%, 75% { opacity: 0 } 77%, 100% { opacity: 1 } }
     @media (prefers-reduced-motion: reduce) {
-      .intro, .lever, .led, .scene, .card, .app, .bar, .done, .hl1, .hl2, .hl3, .c2, .c3, .c4 { animation: none; }
+      .intro, .lever, .led, .scene, .card, .zoom, .board, .cardvis, .incard, .app, .bar, .done, .hl1, .hl2, .hl3, .c2, .c3, .c4 { animation: none; }
       .intro { display: none; } .c2, .c3 { opacity: 0; }
     }
     text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; }
@@ -57,6 +66,7 @@
   </g>
 
   <g class="scene">
+  <g class="board">
     <!-- The PPUC/DMD board (as in pico-bootsel.svg, smaller), the Raspberry Pi on its left, the SD card slot at
          the Pi's lower end. The card lies between the board and the Pi. -->
     <g transform="translate(382 30) scale(0.8)">
@@ -66,10 +76,10 @@
       <g fill="#3a4a50"><rect x="150" y="90" width="20" height="14" rx="2"/><rect x="150" y="120" width="20" height="14" rx="2"/><rect x="150" y="150" width="20" height="14" rx="2"/></g>
       <text x="164" y="276" text-anchor="middle" font-size="16" fill="#7f9aa3">PPUC/DMD</text>
     </g>
-    <g class="card">
+    <g class="cardvis"><g class="card">
       <rect x="429" y="208" width="22" height="30" rx="3" fill="#202428" stroke="#c8ccd2" stroke-width="1.5"/>
       <rect x="432" y="211" width="16" height="15" rx="1.5" fill="#3d50b8"/>
-    </g>
+    </g></g>
     <g transform="translate(382 30) scale(0.8)">
       <rect x="42" y="62" width="62" height="174" rx="6" fill="#2f7d43" stroke="#1f5a2e" stroke-width="2"/>
       <g fill="#d6b45c"><circle cx="54" cy="74" r="3"/><circle cx="92" cy="74" r="3"/><circle cx="54" cy="224" r="3"/><circle cx="92" cy="224" r="3"/></g>
@@ -77,6 +87,16 @@
       <rect x="60" y="220" width="26" height="16" rx="2" fill="#9aa3a8"/>
     </g>
 
+  </g>
+
+    <!-- The computer, the card reader in its side and balenaEtcher. While the image is written, the board fades
+         out and the computer zooms in, so balenaEtcher is easy to read; the card in the reader is then this
+         group's own copy, as the moving card is hidden. -->
+    <g class="zoom">
+    <g class="incard">
+      <rect x="335" y="197" width="30" height="22" rx="3" fill="#202428" stroke="#c8ccd2" stroke-width="1.5"/>
+      <rect x="338" y="200" width="15" height="16" rx="1.5" fill="#3d50b8"/>
+    </g>
     <!-- The card reader, plugged into the side of the computer: drawn before it, so its USB end is inside -->
     <path d="M276 193 h70 a6 6 0 0 1 6 6 v18 a6 6 0 0 1 -6 6 h-70 z" fill="url(#body)" stroke="#5a6168" stroke-width="1"/>
     <rect x="347" y="199" width="3" height="18" rx="1" fill="#000"/>
@@ -118,6 +138,7 @@
       <text class="done" x="165" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#3ddc84">Flash complete</text>
     </g>
 
+    </g>
     </g>
 
     <!-- What happens, step by step -->

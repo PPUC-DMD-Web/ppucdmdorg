@@ -51,8 +51,8 @@ extra:
   # The docs, in sections. /docs/ (pages/docs/index.md, theme/docs.html) shows a large card per section;
   # a section's own page (pages/docs/<section>/index.md, theme/docs-section.html, `section: <id>` in its front
   # matter) shows a card per page, and with `lookup: true` the firmware look-up below them. Every docs page
-  # (theme/doc.html) has the tree of all sections in its sidebar, with its own section open, and links to the
-  # previous and next page of its section. `path` is relative to the site root. `sub` is the small line above
+  # (theme/doc.html) has the tree of all sections in its sidebar, with its own section open.
+  # `path` is relative to the site root. `sub` is the small line above
   # the text, `image` (optional) a picture of the site shown on the card. `image_fit: contain` on a section shows
   # its picture whole instead of filling the card, for a wide photo such as a display. `image_position` on a
   # page's card picks the part of its picture the card shows (CSS object-position, e.g. `50% 36%`) when the
@@ -61,7 +61,7 @@ extra:
   # straight at that page, as ZeDMD does.
   docs:
     - id: firmware
-      title: PPUC/DMD firmware update guide
+      title: Full image update guide
       sub: Real pinball
       path: docs/firmware/
       image: docs/img/card-firmware.webp

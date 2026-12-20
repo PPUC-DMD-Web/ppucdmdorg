@@ -695,7 +695,7 @@ a:hover { color: var(--cyan-soft); }
 .prose ol > li > p { margin: 0; }
 .prose ol > li > p + p, .prose ol > li > p + ol { margin-top: 0.8em; }
 
-/* Questions that open on a click, such as "Something not right?" */
+/* Questions that open on a click, such as "Possible issues" */
 .prose .faq { margin: 0.6em 0; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.02); }
 .prose .faq summary {
   position: relative;
@@ -1062,7 +1062,7 @@ a:hover { color: var(--cyan-soft); }
   color: var(--cyan);
 }
 
-/* A docs page (theme/doc.html): the tree of the docs below "On this page", previous / next below the text. */
+/* A docs page (theme/doc.html): the tree of the docs below "On this page". */
 .doc-nav { margin-top: 28px; }
 .toc > .doc-nav:first-child { margin-top: 0; }
 /* With the tree the sidebar can be taller than the window: it scrolls on its own then. */
@@ -1076,25 +1076,6 @@ a:hover { color: var(--cyan-soft); }
 .toc .doc-tree-section ul { margin: 8px 0 4px; padding-left: 12px; border-left: 1px solid var(--line); }
 .toc .doc-tree-section li + li { margin-top: 6px; }
 .toc a.is-active { color: var(--yellow); }
-
-.doc-pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
-.doc-pager-link--next { margin-left: auto; }
-.doc-pager-link {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 220px;
-  padding: 14px 20px;
-  text-decoration: none;
-  background: linear-gradient(180deg, var(--panel-2), var(--panel));
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.doc-pager-link:hover { border-color: var(--cyan); box-shadow: 0 0 18px rgba(62, 232, 255, 0.18); }
-.doc-pager-link--next { text-align: right; }
-.doc-pager-dir { font: 700 0.68rem/1 var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); }
-.doc-pager-title { font: 800 1.05rem/1.25 var(--font-display); color: var(--heading); }
 
 /* Figures in the docs. */
 /* A photo of a display, in a black box (<div class="display-box"><img></div>). */

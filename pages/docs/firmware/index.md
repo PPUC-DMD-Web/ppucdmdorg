@@ -1,5 +1,5 @@
 ---
-title: PPUC/DMD firmware update guide
+title: Full image update guide
 template: docs-section.html
 section: firmware
 older_title: Earlier revisions

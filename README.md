@@ -26,8 +26,7 @@ The site is built with [MkDocs](https://www.mkdocs.org/) and its own theme in `t
 
 - **Display variants, distributors, the docs pages and the header navigation** are data in `mkdocs.yml` under
   `extra:`. A new docs page goes into the folder of its section in `pages/docs/`
-  with `template: doc.html`, and into `pages:` of that section in `extra.docs`, so the docs pages, the sidebar and the
-  previous/next links show it.
+  with `template: doc.html`, and into `pages:` of that section in `extra.docs`, so the docs pages and the sidebar show it.
 - **ZeDMD firmware** for the firmware picker on `/docs/zedmd/` goes in
   `pages/docs/zedmd/files/`: unpack the `ZeDMD-RP2350_*_PPUCDMD` artifacts of the ZeDMD build there, so
   each has its folder with `firmware.uf2` and `firmware-update.uf2`. Then set the new version in
