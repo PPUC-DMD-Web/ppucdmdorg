@@ -1,7 +1,7 @@
 ---
 title: REV 2
 template: doc.html
-updated: 19 December 2026
+updated: 21 December 2026
 description: Update a PPUC/DMD REV 2. Get the files for your device, then update its SD card.
 ---
 # REV 2
@@ -50,8 +50,8 @@ Ask the [distributor](../../distributors.md) you bought your display from.
 2. After about 10 seconds, the display turns off completely. Leave the game on.
 3. About 5 seconds later, the display reboots into the menu. At the bottom right you see the
    version it has updated to.
-4. Change the settings to your liking, or exit the menu straight away. Turning the game off and on again also
-   restarts the display. That's it: your PPUC/DMD is updated.
+4. Change the settings to your liking, or exit the menu straight away. Turning the game off and on again is fine
+   too: it does the same as exiting the menu. Your PPUC/DMD is now up to date.
 
 ## Possible issues
 

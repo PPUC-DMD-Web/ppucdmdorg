@@ -6,21 +6,31 @@
     <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#4a5056"/><stop offset="0.5" stop-color="#25292d"/><stop offset="1" stop-color="#141618"/>
     </linearGradient>
-    <linearGradient id="fade-l" x1="288" y1="0" x2="330" y2="0" gradientUnits="userSpaceOnUse">
+    <!-- Each board fades out where the view cuts it off: the RetroDMD at the right and the bottom, the REV 3 at the left and the top -->
+    <linearGradient id="retro-r" x1="575" y1="0" x2="629" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <linearGradient id="retro-b" x1="0" y1="98" x2="0" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <linearGradient id="rev3-l" x1="346" y1="0" x2="390" y2="0" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/>
     </linearGradient>
-    <linearGradient id="fade-t" x1="0" y1="28" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+    <linearGradient id="rev3-t" x1="0" y1="158" x2="0" y2="184" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/>
     </linearGradient>
-    <mask id="fade-left" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="330"><rect width="640" height="330" fill="url(#fade-l)"/></mask>
-    <mask id="fade-top" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="330"><rect width="640" height="330" fill="url(#fade-t)"/></mask>
+    <mask id="retro-right" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="330"><rect width="640" height="330" fill="url(#retro-r)"/></mask>
+    <mask id="retro-bottom" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="330"><rect width="640" height="330" fill="url(#retro-b)"/></mask>
+    <mask id="rev3-left" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="330"><rect width="640" height="330" fill="url(#rev3-l)"/></mask>
+    <mask id="rev3-top" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="330"><rect width="640" height="330" fill="url(#rev3-t)"/></mask>
   </defs>
   <style>
     .intro { animation: intro 24s infinite; }
     .lever { animation: lever 24s infinite ease-in-out; transform-origin: 320px 150px; }
     .led   { animation: led 24s infinite; }
     .scene { animation: scene 24s infinite; }
-    .card  { animation: card 24s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
+    .card-retro { animation: card-retro 24s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
+    .card-rev3  { animation: card-rev3 24s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
     .app   { animation: app 24s infinite; }
     .zoom  { animation: zoom 24s infinite ease-in-out; transform-box: view-box; transform-origin: 0 0; }
     .board { animation: board 24s infinite; }
@@ -34,11 +44,20 @@
     @keyframes lever { 0%, 6% { transform: scaleY(1) } 8%, 100% { transform: scaleY(-1) } }
     @keyframes led   { 0%, 7% { fill: #3ddc84 } 7.5%, 100% { fill: #33393d } }
     @keyframes scene { 0%, 16.67% { opacity: 0 } 19% { opacity: 1 } 95% { opacity: 1 } 99%, 100% { opacity: 0 } }
-    @keyframes card  { 0%, 23% { transform: translate(0, 0) scale(1) } 27% { transform: translate(18px, 0) scale(1) }
-                       30% { transform: translate(18px, -24px) scale(1) } 33% { transform: translate(-252px, -24px) scale(0.34) }
-                       35%, 77% { transform: translate(-252px, 31px) scale(0.34) } 78% { transform: translate(-252px, -24px) scale(0.34) }
-                       81% { transform: translate(18px, -24px) scale(1) } 84% { transform: translate(18px, 0) scale(1) }
-                       87%, 100% { transform: translate(0, 0) scale(1) } }
+    /* Push to release: the card first goes a bit deeper into the slot, then springs out; putting it back it goes
+       in just as deep and comes back a little as it clicks. Both cards come out of their own slot and end up as one and the same card in the reader; afterwards the other way round */
+    @keyframes card-retro { 0%, 21.5% { transform: translate(0, 0) scale(1) rotate(0deg) } 23.5%, 24.3% { transform: translate(6.5px, 0) scale(1) rotate(0deg); animation-timing-function: ease-out }
+                       25.5%, 27.5% { transform: translate(-14px, 0) scale(1) rotate(0deg) }
+                       30% { transform: translate(-50px, 0) scale(1) rotate(0deg) } 33% { transform: translate(-67.5px, 119px) scale(0.448) rotate(-180deg) }
+                       35%, 77% { transform: translate(-96.5px, 119px) scale(0.448) rotate(-180deg) } 78% { transform: translate(-67.5px, 119px) scale(0.448) rotate(-180deg) }
+                       81% { transform: translate(-50px, 0) scale(1) rotate(0deg) } 84% { transform: translate(-14px, 0) scale(1) rotate(0deg) }
+                       87%, 88% { transform: translate(6.5px, 0) scale(1) rotate(0deg); animation-timing-function: ease-out } 89.5%, 100% { transform: translate(0, 0) scale(1) rotate(0deg) } }
+    @keyframes card-rev3 { 0%, 21.5% { transform: translate(0, 0) scale(1) } 23.5%, 24.3% { transform: translate(-6.5px, 0) scale(1); animation-timing-function: ease-out }
+                       25.5%, 27.5% { transform: translate(14px, 0) scale(1) }
+                       30% { transform: translate(14px, -33px) scale(1) } 33% { transform: translate(-251.5px, -10px) scale(0.448) }
+                       35%, 77% { transform: translate(-280.5px, -10px) scale(0.448) } 78% { transform: translate(-251.5px, -10px) scale(0.448) }
+                       81% { transform: translate(14px, -33px) scale(1) } 84% { transform: translate(14px, 0) scale(1) }
+                       87%, 88% { transform: translate(-6.5px, 0) scale(1); animation-timing-function: ease-out } 89.5%, 100% { transform: translate(0, 0) scale(1) } }
     @keyframes zoom  { 0%, 36% { transform: translate(8px, 40px) scale(0.72) } 39%, 74.5% { transform: translate(30px, -67px) scale(1.6) }
                        77%, 100% { transform: translate(8px, 40px) scale(0.72) } }
     @keyframes board { 0%, 35.5% { opacity: 1 } 37.5%, 75% { opacity: 0 } 77%, 100% { opacity: 1 } }
@@ -54,7 +73,7 @@
     @keyframes c3 { 0%, 36% { opacity: 0 } 38%, 74% { opacity: 1 } 76%, 100% { opacity: 0 } }
     @keyframes c4 { 0%, 75% { opacity: 0 } 77%, 100% { opacity: 1 } }
     @media (prefers-reduced-motion: reduce) {
-      .intro, .lever, .led, .scene, .card, .zoom, .board, .cardvis, .incard, .app, .bar, .done, .hl1, .hl2, .hl3, .c2, .c3, .c4 { animation: none; }
+      .intro, .lever, .led, .scene, .card-retro, .card-rev3, .zoom, .board, .cardvis, .incard, .app, .bar, .done, .hl1, .hl2, .hl3, .c2, .c3, .c4 { animation: none; }
       .intro { display: none; } .c2, .c3 { opacity: 0; }
     }
     text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; }
@@ -76,33 +95,56 @@
   </g>
 
   <g class="scene">
-    <!-- The board, kept neutral, as it stands for both the REV 3 and the RetroDMD, whose boards look different:
-         zoomed in on the corner where the SD card is, with the Raspberry Pi Zero lying flat and the micro SD
-         card in its own PUSH/RELEASE slot to the right of the Pi. A few plain parts, nothing either board has
-         alone. The board fades out where the view cuts it off, at the left and the top. The card is drawn under
-         the slot, so only its end sticks out. -->
-    <g class="board"><g mask="url(#fade-left)"><g mask="url(#fade-top)"><g transform="translate(-239 -46.4) scale(0.62)">
-      <rect x="0" y="0" width="1400" height="470" rx="26" fill="#14191c" stroke="#2c3b41" stroke-width="3.1"/>
-      <g fill="#0b0e10" stroke="#2c3b41" stroke-width="1.8"><circle cx="1368" cy="450" r="11"/><circle cx="1368" cy="140" r="11"/></g>
-      <g fill="#3a4a50"><rect x="930" y="160" width="60" height="44" rx="4"/><rect x="1150" y="200" width="46" height="46" rx="4"/><rect x="1260" y="230" width="34" height="22" rx="3"/></g>
-      <rect x="1030" y="150" width="70" height="70" rx="5" fill="#0b0e10" stroke="#3a4a50" stroke-width="1.8"/>
-      <!-- The Raspberry Pi Zero, lying flat -->
-      <rect x="885" y="293" width="265" height="122" rx="14" fill="#2f7d43" stroke="#1f5a2e" stroke-width="2.7"/>
-      <g fill="#d6b45c"><circle cx="905" cy="312" r="9"/><circle cx="1130" cy="312" r="9"/><circle cx="905" cy="396" r="9"/><circle cx="1130" cy="396" r="9"/></g>
-      <path d="M928 308 h180" stroke="#d6b45c" stroke-width="5" stroke-dasharray="7 7"/>
-      <rect x="994" y="334" width="52" height="52" rx="6" fill="#151515"/>
-    </g></g></g></g>
-    <g class="cardvis"><g class="card">
-      <rect x="486" y="141" width="54" height="36" rx="4" fill="#202428" stroke="#c8ccd2" stroke-width="2"/>
-      <rect x="512" y="145" width="24" height="28" rx="2" fill="#3d50b8"/>
-    </g></g>
-    <!-- The PUSH/RELEASE slot, over the card -->
-    <g class="board" transform="translate(-239 -46.4) scale(0.62)">
-      <rect x="1150" y="290" width="90" height="80" rx="8" fill="#9aa3a8" stroke="#6c7479" stroke-width="2.5"/>
+    <!-- The two kinds of board this guide is for, each zoomed in on the corner with the SD card, with the
+         Raspberry Pi Zero lying flat. Top: the RetroDMD, a white board with its slot, marked PI SD CARD, on the
+         edge, so the card sticks out past the board. Bottom: the PPUC/DMD REV 3, a black board with its
+         PUSH/RELEASE slot to the right of the Pi. Each card is drawn under its slot, so only its end sticks out. -->
+    <g class="board">
+      <g mask="url(#retro-right)"><g mask="url(#retro-bottom)">
+        <rect x="346" y="12" width="320" height="150" rx="6" fill="#e4e7ea" stroke="#aab1b6" stroke-width="1.5"/>
+        <circle cx="357" cy="23" r="4.5" fill="#0a0d0f" stroke="#d6b45c" stroke-width="2"/>
+        <rect x="376" y="18" width="13" height="12" rx="1.5" fill="#1b1f22" stroke="#8a9096" stroke-width="1"/><circle cx="382.5" cy="24" r="3.6" fill="#e8407a"/><rect x="396" y="18" width="13" height="12" rx="1.5" fill="#1b1f22" stroke="#8a9096" stroke-width="1"/><circle cx="402.5" cy="24" r="3.6" fill="#e8407a"/><rect x="416" y="18" width="13" height="12" rx="1.5" fill="#1b1f22" stroke="#8a9096" stroke-width="1"/><circle cx="422.5" cy="24" r="3.6" fill="#e8407a"/><rect x="436" y="18" width="13" height="12" rx="1.5" fill="#1b1f22" stroke="#8a9096" stroke-width="1"/><circle cx="442.5" cy="24" r="3.6" fill="#e8407a"/>
+        <rect x="343" y="102" width="20" height="17" rx="3" fill="#9aa3a8" stroke="#6c7479" stroke-width="1.2"/>
+        <circle cx="425" cy="86" r="6" fill="#1b1f22" stroke="#b9a06a" stroke-width="2"/>
+        <g transform="translate(450 38)">
+        <rect width="125" height="57" rx="6.5" fill="#2f7d43" stroke="#1f5a2e" stroke-width="1.3"/>
+        <g fill="#d6b45c"><circle cx="9.5" cy="9" r="4.2"/><circle cx="115.5" cy="9" r="4.2"/><circle cx="9.5" cy="48" r="4.2"/><circle cx="115.5" cy="48" r="4.2"/></g>
+        <path d="M20 50 h85" stroke="#d6b45c" stroke-width="2.4" stroke-dasharray="3.3 3.3"/>
+        <rect x="51" y="17" width="24" height="24" rx="3" fill="#151515"/>
+      </g>
+        <text transform="translate(398 71) rotate(-90)" text-anchor="middle" font-size="7" font-weight="700" fill="#c2255c">PI SD CARD</text>
+      </g></g>
+      <g mask="url(#rev3-left)"><g mask="url(#rev3-top)">
+        <rect x="300" y="120" width="329" height="146" rx="8" fill="#14191c" stroke="#2c3b41" stroke-width="1.5"/>
+        <circle cx="615" cy="254" r="4.5" fill="#0a0d0f" stroke="#c8ccd2" stroke-width="1.5"/>
+        <rect x="506" y="248" width="13" height="12" rx="1.5" fill="#1b1f22" stroke="#8a9096" stroke-width="1"/><circle cx="512.5" cy="254" r="3.6" fill="#c8ccd2"/><rect x="528" y="248" width="13" height="12" rx="1.5" fill="#1b1f22" stroke="#8a9096" stroke-width="1"/><circle cx="534.5" cy="254" r="3.6" fill="#c8ccd2"/><rect x="550" y="248" width="13" height="12" rx="1.5" fill="#1b1f22" stroke="#8a9096" stroke-width="1"/><circle cx="556.5" cy="254" r="3.6" fill="#c8ccd2"/><rect x="572" y="248" width="13" height="12" rx="1.5" fill="#1b1f22" stroke="#8a9096" stroke-width="1"/><circle cx="578.5" cy="254" r="3.6" fill="#c8ccd2"/>
+        <g transform="translate(386 183)">
+        <rect width="125" height="57" rx="6.5" fill="#2f7d43" stroke="#1f5a2e" stroke-width="1.3"/>
+        <g fill="#d6b45c"><circle cx="9.5" cy="9" r="4.2"/><circle cx="115.5" cy="9" r="4.2"/><circle cx="9.5" cy="48" r="4.2"/><circle cx="115.5" cy="48" r="4.2"/></g>
+        <path d="M20 7 h85" stroke="#d6b45c" stroke-width="2.4" stroke-dasharray="3.3 3.3"/>
+        <rect x="51" y="17" width="24" height="24" rx="3" fill="#151515"/>
+      </g>
+        <text x="540" y="229" text-anchor="middle" font-size="7" font-weight="700" fill="#c8ccd2">PUSH/RELEASE</text>
+      </g></g>
+    </g>
+    <g class="cardvis">
+      <g class="card-retro">
+        <rect x="337" y="57.5" width="41" height="27" rx="3" fill="#202428" stroke="#c8ccd2" stroke-width="1.6"/>
+        <rect x="340" y="60.5" width="18" height="21" rx="1.5" fill="#3d50b8"/>
+      </g>
+      <g class="card-rev3">
+        <rect x="521" y="186.5" width="41" height="27" rx="3" fill="#202428" stroke="#c8ccd2" stroke-width="1.6"/>
+        <rect x="541" y="189.5" width="18" height="21" rx="1.5" fill="#3d50b8"/>
+      </g>
+    </g>
+    <!-- The slots, over the cards -->
+    <g class="board" fill="#9aa3a8" stroke="#6c7479" stroke-width="1.5">
+      <rect x="346" y="52" width="42" height="38" rx="3.5"/>
+      <rect x="512" y="181" width="42" height="38" rx="3.5"/>
     </g>
     <g class="board" font-size="13" fill="#7f9aa3" text-anchor="middle">
-      <text x="459" y="264">PPUC/DMD REV 3</text>
-      <text x="459" y="281">RetroDMD</text>
+      <text x="488" y="136">RetroDMD</text>
+      <text x="488" y="283">PPUC/DMD REV 3</text>
     </g>
 
     <!-- The computer, the card reader in its side and balenaEtcher, smaller, so the board fits beside it. While
@@ -159,7 +201,7 @@
 
     <!-- What happens, step by step -->
     <g font-size="16" font-weight="600" fill="#e6f6fa" text-anchor="middle">
-      <text class="c2" x="320" y="316">2 · Press the card out, put it in the card reader</text>
+      <text class="c2" x="320" y="316">2 · Push the card to release it, put it in the card reader</text>
       <text class="c3" x="320" y="316">3 · Write the image with balenaEtcher</text>
       <text class="c4" x="320" y="316">4 · Push the card back into its slot</text>
     </g>

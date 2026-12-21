@@ -1,7 +1,7 @@
 ---
 title: REV 3 & RetroDMD
 template: doc.html
-updated: 19 December 2026
+updated: 21 December 2026
 description: Update a PPUC/DMD REV 3 or RetroDMD. Get the files for your device, then update its SD card.
 ---
 # REV 3 & RetroDMD
@@ -39,8 +39,9 @@ Does the display not show a device ID? Contact the [distributor](../../distribut
 <div class="display-box display-box--anim"><img src="../../img/sd-card-update-rev3.svg" alt="The game is turned off, the micro SD card goes from its slot on the board into a card reader on the computer, the .img.xz file is written to it with balenaEtcher, and the card goes back into its slot" width="640" height="330"></div>
 
 1. Turn the game off and download the firmware image above.
-2. Take the micro SD card out of its slot on the board and put it into your card reader. On a REV 3 the slot is
-   next to the Raspberry Pi and marked PUSH/RELEASE: press the card in gently and it springs out.
+2. Push the micro SD card in gently to release it from its slot on the board, then put it into your card reader.
+    - **RetroDMD**: the slot is on the edge of the board, marked PI SD CARD.
+    - **REV 3**: the slot is next to the Raspberry Pi, marked PUSH/RELEASE.
 3. Open balenaEtcher and write the image to the SD card:
 
     1. Press **Flash from file** and choose the `.img.xz` file you downloaded. There is no need to unzip it.
@@ -59,8 +60,8 @@ Does the display not show a device ID? Contact the [distributor](../../distribut
 2. After about 10 seconds, the display turns off completely. Leave the game on.
 3. About 5 seconds later, the display reboots into the menu. At the bottom right you see the
    version it has updated to.
-4. Change the settings to your liking, or exit the menu straight away. Turning the game off and on again also
-   restarts the display. That's it: your PPUC/DMD is updated.
+4. Change the settings to your liking, or exit the menu straight away. Turning the game off and on again is fine
+   too: it does the same as exiting the menu. Your PPUC/DMD is now up to date.
 
 ## Possible issues
 
