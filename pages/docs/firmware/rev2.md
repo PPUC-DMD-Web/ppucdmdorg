@@ -21,8 +21,9 @@ plugged onto its 40-pin header.
 
 ## 2. Get your files
 
-Type the Product ID of your PPUC/DMD to get the newest firmware image and color file made for it. Can't find it?
-Ask the [distributor](../../distributors.md) you bought your display from.
+Around December 2026, every owner of a REV 2 was sent an email with a device ID that matches the number on
+their Raspberry Pi Zero 2W. If you didn't receive this email, for example because you bought the machine with the
+PPUC/DMD already present, then send a message through the [contact form of Jan's Pinball Mods](https://janspinballmods.com/contact/).
 
 <!-- firmware-find -->
 
